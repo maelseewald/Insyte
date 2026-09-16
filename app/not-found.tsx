@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
-import { BUSINESS } from '@/lib/site'
 
 /**
  * Eine 404 ist keine Seite, die indexiert werden soll. Next.js liefert für
@@ -66,13 +65,10 @@ export default function NotFound() {
 
             <p className="text-erde/60 text-sm leading-relaxed">
               Du bist über einen Link hier gelandet, der eigentlich
-              funktionieren sollte? Sag uns kurz Bescheid an{' '}
-              <a
-                href={`mailto:${BUSINESS.email}?subject=Toter%20Link%20auf%20insyte.ch`}
-                className="text-gruen hover:underline"
-              >
-                {BUSINESS.email}
-              </a>
+              funktionieren sollte? Sag uns kurz Bescheid{' '}
+              <Link href="/kontakt" className="text-gruen hover:underline">
+                über das Kontaktformular
+              </Link>
               , dann reparieren wir ihn.
             </p>
           </div>

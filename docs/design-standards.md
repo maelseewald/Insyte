@@ -14,7 +14,8 @@ Hex-Werte direkt im Markup.
 
 | Token    | Hex       | Verwendung |
 |----------|-----------|------------|
-| `wald`   | `#1A2616` | Headlines, Kontakt-Sektion-Hintergrund, Footer, Logo-Wort |
+| `wald`   | `#1A2616` | Headlines, Logo-Wort, dunkle Buttons |
+| `nacht`  | `#0C1411` | Dunkle Flächen: Hero, Kontakt-Sektion, Abschluss-CTA, Footer |
 | `gruen`  | `#2E7D4F` | Primär-Akzent – Buttons, Icons, Links, Fokus-Ring |
 | `salbei` | `#D6EDE0` | Icon-Hintergründe (Kreise/Kacheln), Tag-Pills |
 | `sand`   | `#F6F3EE` | Seiten-Hintergrund (nicht reinweiss!), Hero |

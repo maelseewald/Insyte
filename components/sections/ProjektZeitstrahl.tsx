@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import NachtDeko from '@/components/ui/NachtDeko'
 import { motion } from 'framer-motion'
 import { projectsByNewest } from '@/lib/projects'
 import ProjectTimeline from '@/components/sections/ProjectTimeline'
@@ -47,8 +48,9 @@ export default function ProjektZeitstrahl() {
       </section>
 
       {/* CTA */}
-      <section className="bg-wald py-16 md:py-24 px-6">
-        <div className="mx-auto max-w-2xl text-center">
+      <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
+        <NachtDeko />
+        <div className="relative mx-auto max-w-2xl text-center">
           <h2 className="font-display font-bold text-h2 text-white mb-5">
             Dein Projekt als Nächstes?
           </h2>

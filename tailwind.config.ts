@@ -9,6 +9,10 @@ const config: Config = {
     extend: {
       colors: {
         wald:   '#1A2616',
+        // Fast schwarz mit einem Hauch Teal — nur der Homepage-Hero.
+        // `wald` ist dafür zu grün und liest sich dort als Fläche statt
+        // als Nacht.
+        nacht:  '#0C1411',
         gruen:  '#2E7D4F',
         // Hover-Stufe für Flächen in Grün. Kontrast zu Weiss steigt dabei
         // von 5,05:1 auf 6,6:1 — der Hover wird also auch lesbarer.
@@ -43,6 +47,10 @@ const config: Config = {
         h3: ['clamp(22px, 2.4vw, 30px)', { lineHeight: '1.25', letterSpacing: '-0.02em' }],
         h2: ['clamp(28px, 3.6vw, 44px)', { lineHeight: '1.1',  letterSpacing: '-0.025em' }],
         h1: ['clamp(34px, 5vw, 60px)',   { lineHeight: '1.05', letterSpacing: '-0.03em' }],
+
+        // Nur für den Homepage-Hero: eine Stufe grösser als das reguläre h1,
+        // das sitehweit auf zehn anderen Seiten steht und dort nicht wachsen soll.
+        'h1-hero': ['clamp(36px, 4.4vw, 58px)', { lineHeight: '1.08', letterSpacing: '-0.03em' }],
 
         // Sonderfall: die grosse Jahreszahl im Zeitstrahl.
         stat: ['clamp(44px, 7vw, 76px)', { lineHeight: '1', letterSpacing: '-0.03em' }],

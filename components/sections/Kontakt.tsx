@@ -1,17 +1,20 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { fadeInUp, staggerContainer } from '@/lib/motion'
-import BriefSzene, {
-  SENDE_ABLAUF,
-  type Phase,
-} from '@/components/kontakt/BriefSzene'
+import { useRef, useState } from 'react'
+import NachtDeko from '@/components/ui/NachtDeko'
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
+import { fadeInUp } from '@/lib/motion'
+import { BUSINESS } from '@/lib/site'
+
+/**
+ * Kontaktformular als Dialog: eine Frage, ein Feld, dann weiter. Vier
+ * Schritte (Name, E-Mail, Anliegen, Nachricht), Fortschritt oben, Enter
+ * geht weiter, Zurück ist immer möglich. Nach dem Senden steht an der
+ * Stelle des Dialogs die Bestätigung.
+ */
 
 type FormState = 'idle' | 'loading' | 'success' | 'error'
-
-const INPUT_CLASS =
-  'w-full bg-sand/10 border border-sand/20 rounded-lg px-4 py-3 text-sand placeholder:text-sand/40 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen transition-colors'
+type Feld = 'name' | 'email' | 'topic' | 'message'
 
 const TOPICS = [
   'Website',
@@ -21,49 +24,62 @@ const TOPICS = [
   'Allgemeine Anfrage',
 ]
 
+const SCHRITTE: { feld: Feld; frage: string; hinweis: string }[] = [
+  { feld: 'name', frage: 'Wie heisst du?', hinweis: 'Vor- und Nachname reichen.' },
+  { feld: 'email', frage: 'Wie erreichen wir dich?', hinweis: 'Wir antworten per E-Mail, innerhalb von 24 Stunden.' },
+  { feld: 'topic', frage: 'Worum geht es?', hinweis: 'Eine Richtung genügt, den Rest klären wir im Gespräch.' },
+  { feld: 'message', frage: 'Erzähl uns kurz davon.', hinweis: 'Zwei, drei Sätze reichen. Was soll entstehen, bis wann?' },
+]
+
+const FELD_CLASS =
+  'w-full bg-transparent border-0 border-b border-sand/30 px-0 py-3 text-white text-xl md:text-2xl font-display font-bold placeholder:text-sand/30 placeholder:font-sans placeholder:font-normal placeholder:text-lg focus-visible:outline-none focus-visible:border-gruen transition-colors'
+
+function pruefen(feld: Feld, wert: string): string | null {
+  const v = wert.trim()
+  if (!v) {
+    return feld === 'topic' ? 'Bitte wähl ein Anliegen.' : 'Das Feld ist noch leer.'
+  }
+  if (feld === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    return 'Das sieht nicht nach einer E-Mail-Adresse aus.'
+  }
+  return null
+}
+
 export default function Kontakt() {
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    topic: '',
-    message: '',
-  })
+  const [form, setForm] = useState({ name: '', email: '', topic: '', message: '' })
+  const [schritt, setSchritt] = useState(0)
+  const [richtung, setRichtung] = useState<1 | -1>(1)
+  const [fehler, setFehler] = useState<string | null>(null)
   const [state, setState] = useState<FormState>('idle')
   const [errorMsg, setErrorMsg] = useState('')
-  // Was die Szene links gerade zeigt. Der Fokus im Formular steuert
-  // sie: Absenderfelder zeigen das Couvert, die Nachricht den Brief.
-  const [phase, setPhase] = useState<Phase>('couvert')
-  // Zweite Stufe des Sendens: das Formular ist weg, der Brief steht
-  // allein in der Mitte. Getrennt von `phase`, weil es später
-  // einsetzt — mitten in der Drehung.
-  const [alleinstehend, setAlleinstehend] = useState(false)
-  // Höhe des Rasters im Moment des Absendens. Ohne sie schrumpft der
-  // Abschnitt, sobald das Formular verschwindet, und die Seite ruckt
-  // unter dem Finger nach oben.
-  const [hoehe, setHoehe] = useState<number>()
 
   const ref = useRef<HTMLDivElement>(null)
+  const feldRef = useRef<HTMLElement | null>(null)
   const isInView = useInView(ref, { once: true, margin: '-80px' })
   const ohneBewegung = useReducedMotion() ?? false
 
   const gesendet = state === 'success'
+  const aktuell = SCHRITTE[schritt]
+  const letzter = schritt === SCHRITTE.length - 1
 
-  useEffect(() => {
-    if (!gesendet) return
-    if (ohneBewegung) {
-      setAlleinstehend(true)
-      return
-    }
-    // Der Umzug in die Mitte läuft mit der Schlussdrehung mit.
-    const t = setTimeout(() => setAlleinstehend(true), SENDE_ABLAUF.umzug * 1000)
-    return () => clearTimeout(t)
-  }, [gesendet, ohneBewegung])
+  // Nach einem Schrittwechsel bekommt das neue Feld den Fokus, sobald es
+  // eingehängt ist (AnimatePresence baut es erst nach dem Ausblenden des
+  // vorigen). Ein Timer wäre hier ein Wettlauf. Beim ersten Laden bleibt
+  // der Fokus bewusst aus, damit die Seite nicht springt.
+  const [gewechselt, setGewechselt] = useState(false)
+  const fokus = (el: HTMLElement | null) => {
+    feldRef.current = el
+    if (el && gewechselt) el.focus()
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const setzen = (feld: Feld, wert: string) => {
+    setForm((f) => ({ ...f, [feld]: wert }))
+    if (fehler) setFehler(null)
+  }
+
+  const absenden = async () => {
     setState('loading')
     setErrorMsg('')
-
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -71,231 +87,263 @@ export default function Kontakt() {
         body: JSON.stringify(form),
       })
       const data = (await res.json()) as { success?: boolean; error?: string }
-
       if (!res.ok || !data.success) {
         throw new Error(data.error ?? 'Unbekannter Fehler.')
       }
-
-      // Erst jetzt versiegeln — bei einem Fehler bliebe das Couvert
-      // sonst zu, obwohl nichts angekommen ist.
-      setHoehe(ref.current?.offsetHeight)
       setState('success')
-      setPhase('gesendet')
     } catch (err) {
       setState('error')
       setErrorMsg(err instanceof Error ? err.message : 'Fehler beim Senden.')
     }
   }
 
+  const weiter = () => {
+    const f = pruefen(aktuell.feld, form[aktuell.feld])
+    if (f) {
+      setFehler(f)
+      return
+    }
+    if (letzter) {
+      void absenden()
+      return
+    }
+    setGewechselt(true)
+    setRichtung(1)
+    setSchritt((s) => s + 1)
+  }
+
+  const zurueck = () => {
+    if (schritt === 0) return
+    setFehler(null)
+    setGewechselt(true)
+    setRichtung(-1)
+    setSchritt((s) => s - 1)
+  }
+
+  // Enter geht weiter; in der Nachricht (mehrzeilig) erst mit Cmd/Ctrl.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Enter') return
+    if (aktuell.feld === 'message' && !(e.metaKey || e.ctrlKey)) return
+    e.preventDefault()
+    weiter()
+  }
+
+  const gleiten = ohneBewegung
+    ? { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 1 } }
+    : {
+        initial: { opacity: 0, x: 28 * richtung },
+        animate: { opacity: 1, x: 0 },
+        exit: { opacity: 0, x: -28 * richtung },
+      }
+
   return (
-    <section id="kontakt" className="bg-wald py-16 md:py-24 px-6">
+    <section id="kontakt" data-nav-dunkel className="relative flex flex-1 flex-col justify-center overflow-hidden bg-nacht px-6 pt-36 pb-24 md:pt-40 md:pb-28">
+      <NachtDeko />
       <motion.div
         ref={ref}
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
-        variants={staggerContainer}
-        style={{ minHeight: hoehe }}
-        className={`mx-auto grid max-w-5xl gap-14 md:gap-16 ${
-          alleinstehend ? 'place-items-center' : 'items-start md:grid-cols-2'
-        }`}
+        variants={fadeInUp}
+        className="relative mx-auto grid w-full max-w-6xl gap-14 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-20"
       >
-        {/* Links — nach dem Senden allein in der Mitte: das Couvert,
-            das mitschreibt */}
-        <motion.div
-          variants={fadeInUp}
-          className={
-            alleinstehend
-              ? 'flex w-full flex-col items-center'
-              : 'md:sticky md:top-28'
-          }
-        >
-          {/* `layout="position"` schiebt die Szene von der linken Spalte
-              in die Mitte, ohne sie dabei zu verzerren — die Breite darf
-              springen, die Position nicht.
+        {/* Links: Einleitung und direkte Wege */}
+        <div>
+          <p className="label-mono text-gruen mb-5">Kontakt</p>
+          <h1 className="font-display font-bold text-h1 text-white text-balance">
+            Lass uns über dein Projekt reden.
+          </h1>
+          <p className="mt-7 max-w-md text-sand/70 text-lg leading-relaxed">
+            Schreib uns, wir melden uns innerhalb von 24 Stunden. Kein
+            Verkaufsgespräch, kein Druck. Nur ein ehrliches Gespräch darüber,
+            ob und wie wir helfen können.
+          </p>
+          <dl className="mt-10 space-y-4 text-sm">
+            <div className="flex gap-4">
+              <dt className="w-16 shrink-0 font-mono text-xs tracking-[0.14em] uppercase text-sand/45 pt-0.5">Telefon</dt>
+              <dd>
+                <a href={`tel:${BUSINESS.phone}`} className="text-sand hover:text-white transition-colors">
+                  {BUSINESS.phoneDisplay}
+                </a>
+              </dd>
+            </div>
+            <div className="flex gap-4">
+              <dt className="w-16 shrink-0 font-mono text-xs tracking-[0.14em] uppercase text-sand/45 pt-0.5">Ort</dt>
+              <dd className="text-sand/80">
+                {BUSINESS.street}, {BUSINESS.postalCode} {BUSINESS.city}
+              </dd>
+            </div>
+          </dl>
+        </div>
 
-              `w-full max-w-[30rem]` ist nicht Kosmetik: die Bühne ist
-              `width: 100%`, und sobald die Spalte oben auf zentriertes
-              Flex umschaltet, zöge sich dieser Wrapper sonst auf seinen
-              Inhalt zusammen — 100% von „so breit wie der Inhalt" löst
-              sich zu 0 auf und das Couvert verschwindet. */}
-          <motion.div
-            layout="position"
-            className="w-full max-w-[30rem]"
-            transition={
-              ohneBewegung
-                ? { duration: 0 }
-                : { duration: 0.7, ease: [0.4, 0, 0.2, 1] }
-            }
-          >
-            <BriefSzene
-              phase={phase}
-              onPhase={setPhase}
-              name={form.name}
-              email={form.email}
-              betreff={form.topic}
-              nachricht={form.message}
-            />
-          </motion.div>
-
-          {gesendet && (
-            <p role="status" className="mt-10 max-w-sm text-center text-salbei">
-              Unterwegs. Wir antworten innerhalb von 24 Stunden.
+        {/* Rechts: der Dialog im Panel */}
+        <div className="rounded-2xl border border-sand/10 bg-white/[0.03] p-6 sm:p-8 md:p-10 lg:self-center">
+        {gesendet ? (
+          <div role="status" className="min-h-[22rem] flex flex-col justify-center">
+            <p className="font-mono text-xs tracking-[0.16em] text-gruen">Unterwegs</p>
+            <h2 className="mt-4 font-display font-bold text-h2 text-white">
+              Danke, {form.name.trim().split(' ')[0]}.
+            </h2>
+            <p className="mt-4 max-w-md text-sand/70 text-lg leading-relaxed">
+              Deine Nachricht ist bei uns. Wir melden uns innerhalb von 24
+              Stunden per E-Mail an {form.email.trim()}.
             </p>
-          )}
-        </motion.div>
-
-        {/* Rechts: das Formular. Blendet beim Senden weg und fällt eine
-            Sekunde später per `hidden` aus dem Raster — dann rückt der
-            Brief nach.
-
-            Bewusst `hidden` statt Ausbauen: nähme man die Spalte aus dem
-            DOM, änderte sich die Kinderzahl des Stagger-Containers und
-            framer liesse die Einblendung der linken Spalte neu laufen —
-            ein Flackern genau in dem Moment, in dem der Brief ruhig in
-            die Mitte ziehen soll. */}
-        <div
-          className={`transition-opacity duration-500 ${
-            alleinstehend
-              ? 'hidden'
-              : gesendet
-                ? 'pointer-events-none opacity-0'
-                : 'opacity-100'
-          }`}
-        >
-          <motion.form
-            variants={fadeInUp}
-            onSubmit={handleSubmit}
-            className="space-y-4"
+          </div>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              weiter()
+            }}
             noValidate
           >
-            <div>
-              <label
-                htmlFor="name"
-                className="block text-xs font-medium text-sand/60 mb-1.5"
-              >
-                Name
-              </label>
-              <input
-                id="name"
-                type="text"
-                required
-                autoComplete="name"
-                placeholder="Dein Name"
-                value={form.name}
-                onFocus={() => setPhase('couvert')}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, name: e.target.value }))
-                }
-                className={INPUT_CLASS}
-              />
+            {/* Fortschritt */}
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-xs tracking-[0.16em] text-sand/60">
+                0{schritt + 1} / 0{SCHRITTE.length}
+              </span>
+              <span className="h-px flex-1 bg-sand/15" aria-hidden="true">
+                <span
+                  className="block h-px bg-gruen transition-[width] duration-500 motion-reduce:transition-none"
+                  style={{ width: `${((schritt + 1) / SCHRITTE.length) * 100}%` }}
+                />
+              </span>
             </div>
 
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-xs font-medium text-sand/60 mb-1.5"
-              >
-                E-Mail
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="deine@email.ch"
-                value={form.email}
-                onFocus={() => setPhase('couvert')}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, email: e.target.value }))
-                }
-                className={INPUT_CLASS}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="topic"
-                className="block text-xs font-medium text-sand/60 mb-1.5"
-              >
-                Anliegen
-              </label>
-              <div className="relative">
-                <select
-                  id="topic"
-                  required
-                  value={form.topic}
-                  onFocus={() => setPhase('couvert')}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, topic: e.target.value }))
-                  }
-                  className={`${INPUT_CLASS} appearance-none pr-10 ${
-                    form.topic ? 'text-sand' : 'text-sand/40'
-                  }`}
+            <div className="relative mt-8 min-h-[13rem]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={aktuell.feld}
+                  {...gleiten}
+                  transition={{ duration: 0.26, ease: 'easeOut' }}
                 >
-                  <option value="" disabled className="text-erde">
-                    Bitte auswählen…
-                  </option>
-                  {TOPICS.map((topic) => (
-                    <option key={topic} value={topic} className="text-erde">
-                      {topic}
-                    </option>
-                  ))}
-                </select>
-                {/* chevron */}
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sand/50">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+                  <label
+                    htmlFor={`kontakt-${aktuell.feld}`}
+                    className="block font-display font-bold text-h3 text-white"
                   >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </span>
-              </div>
+                    {aktuell.frage}
+                  </label>
+                  <p className="mt-3 text-base text-sand/55">{aktuell.hinweis}</p>
+
+                  <div className="mt-8">
+                    {aktuell.feld === 'name' && (
+                      <input
+                        ref={fokus}
+                        id="kontakt-name"
+                        type="text"
+                        autoComplete="name"
+                        placeholder="Dein Name"
+                        value={form.name}
+                        onChange={(e) => setzen('name', e.target.value)}
+                        onKeyDown={onKeyDown}
+                        className={FELD_CLASS}
+                      />
+                    )}
+                    {aktuell.feld === 'email' && (
+                      <input
+                        ref={fokus}
+                        id="kontakt-email"
+                        type="email"
+                        autoComplete="email"
+                        inputMode="email"
+                        placeholder="deine@email.ch"
+                        value={form.email}
+                        onChange={(e) => setzen('email', e.target.value)}
+                        onKeyDown={onKeyDown}
+                        className={FELD_CLASS}
+                      />
+                    )}
+                    {aktuell.feld === 'topic' && (
+                      <div
+                        id="kontakt-topic"
+                        role="radiogroup"
+                        aria-label="Anliegen"
+                        className="flex flex-wrap gap-2.5"
+                      >
+                        {TOPICS.map((t, i) => {
+                          const gewaehlt = form.topic === t
+                          return (
+                            <button
+                              key={t}
+                              ref={i === 0 ? fokus : undefined}
+                              type="button"
+                              role="radio"
+                              aria-checked={gewaehlt}
+                              onClick={() => {
+                                setzen('topic', t)
+                                setGewechselt(true)
+                                setRichtung(1)
+                                setSchritt(3)
+                              }}
+                              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen focus-visible:ring-offset-2 focus-visible:ring-offset-nacht ${
+                                gewaehlt
+                                  ? 'border-gruen bg-gruen text-white'
+                                  : 'border-sand/25 text-sand hover:border-sand/60'
+                              }`}
+                            >
+                              {t}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                    {aktuell.feld === 'message' && (
+                      <textarea
+                        ref={fokus}
+                        id="kontakt-message"
+                        rows={4}
+                        placeholder="Worum geht es? Kurze Beschreibung reicht."
+                        value={form.message}
+                        onChange={(e) => setzen('message', e.target.value)}
+                        onKeyDown={onKeyDown}
+                        className={`${FELD_CLASS} resize-none text-lg md:text-xl font-sans font-normal leading-relaxed`}
+                      />
+                    )}
+                  </div>
+
+                  {(fehler || state === 'error') && (
+                    <p className="mt-3 text-sm text-red-400" role="alert">
+                      {fehler ??
+                        (errorMsg || 'Etwas hat nicht geklappt. Versuch es gleich noch einmal oder ruf uns an.')}
+                    </p>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
-            <div>
-              <label
-                htmlFor="message"
-                className="block text-xs font-medium text-sand/60 mb-1.5"
+            <div className="mt-8 flex items-center gap-6">
+              <button
+                type="submit"
+                disabled={state === 'loading'}
+                className="hero-btn-primary disabled:opacity-60"
               >
-                Nachricht
-              </label>
-              <textarea
-                id="message"
-                required
-                rows={5}
-                placeholder="Worum geht es? Kurze Beschreibung reicht."
-                value={form.message}
-                onFocus={() => setPhase('brief')}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, message: e.target.value }))
-                }
-                className={`${INPUT_CLASS} resize-none`}
-              />
+                {letzter
+                  ? state === 'loading'
+                    ? 'Wird gesendet…'
+                    : 'Abschicken'
+                  : 'Weiter'}
+                {!letzter && (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                )}
+              </button>
+              {schritt > 0 && (
+                <button
+                  type="button"
+                  onClick={zurueck}
+                  className="text-sm font-medium text-sand/60 hover:text-sand transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen rounded-sm"
+                >
+                  Zurück
+                </button>
+              )}
+              {aktuell.feld !== 'topic' && (
+                <span className="ml-auto hidden text-xs text-sand/40 sm:block">
+                  {aktuell.feld === 'message' ? '⌘ + Enter' : 'Enter'} zum Weitergehen
+                </span>
+              )}
             </div>
-
-            {state === 'error' && (
-              <p className="text-red-400 text-sm" role="alert">
-                {errorMsg ||
-                  'Etwas hat nicht geklappt. Schreib uns direkt an info@insyte.ch'}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={state === 'loading'}
-              className="btn-primary w-full text-center py-3.5 disabled:opacity-60"
-            >
-              {state === 'loading' ? 'Wird gesendet…' : 'Brief abschicken'}
-            </button>
-          </motion.form>
+          </form>
+        )}
         </div>
       </motion.div>
     </section>

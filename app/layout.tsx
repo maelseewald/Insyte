@@ -118,7 +118,7 @@ export default function RootLayout({
       lang="de-CH"
       className={`${bricolage.variable} ${inter.variable} ${jetbrainsMono.variable} ${marker.variable}`}
     >
-      <body className="bg-sand text-erde font-sans antialiased">
+      <body className="flex min-h-svh flex-col bg-sand text-erde font-sans antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

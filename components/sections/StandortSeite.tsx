@@ -1,9 +1,10 @@
 import Link from 'next/link'
+import NachtDeko from '@/components/ui/NachtDeko'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { type Standort, standortBySlug } from '@/lib/standorte'
 import { leistungen } from '@/lib/leistungen'
-import { url, SITE_URL, BUSINESS } from '@/lib/site'
+import { url, SITE_URL } from '@/lib/site'
 
 /**
  * Darstellung der Landingpages aus `lib/standorte.ts`.
@@ -179,8 +180,9 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
           </section>
         )}
 
-        <section className="bg-wald py-16 md:py-24 px-6">
-          <div className="mx-auto max-w-2xl text-center">
+        <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
+          <NachtDeko />
+          <div className="relative mx-auto max-w-2xl text-center">
             <h2 className="font-display font-bold text-h2 text-white mb-5">
               Reden wir über dein Vorhaben
             </h2>
@@ -191,15 +193,6 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
             <Link href="/kontakt" className="btn-primary">
               Projekt starten
             </Link>
-            <p className="text-sand/40 text-sm mt-7">
-              Oder direkt:{' '}
-              <a
-                href={`mailto:${BUSINESS.email}`}
-                className="text-sand/70 hover:text-white transition-colors"
-              >
-                {BUSINESS.email}
-              </a>
-            </p>
           </div>
         </section>
       </main>

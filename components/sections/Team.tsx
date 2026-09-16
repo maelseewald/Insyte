@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import NachtDeko from '@/components/ui/NachtDeko'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
@@ -261,8 +262,9 @@ export default function Team() {
       </section>
 
       {/* CTA */}
-      <section className="bg-wald py-16 md:py-24 px-6">
-        <div className="mx-auto max-w-2xl text-center">
+      <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
+        <NachtDeko />
+        <div className="relative mx-auto max-w-2xl text-center">
           <h2 className="font-display font-bold text-h2 text-white mb-9">
             Schreib uns direkt.
           </h2>

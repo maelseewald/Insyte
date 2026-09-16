@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import NachtDeko from '@/components/ui/NachtDeko'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Navbar from '@/components/layout/Navbar'
@@ -12,7 +13,7 @@ import {
   preisText,
   ctaText,
 } from '@/lib/leistungen'
-import { url, SITE_URL, BUSINESS } from '@/lib/site'
+import { url, SITE_URL } from '@/lib/site'
 
 type Props = { params: { slug: string } }
 
@@ -246,8 +247,9 @@ export default function LeistungPage({ params }: Props) {
           </div>
         </section>
 
-        <section className="bg-wald py-16 md:py-24 px-6">
-          <div className="mx-auto max-w-2xl text-center">
+        <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
+          <NachtDeko />
+          <div className="relative mx-auto max-w-2xl text-center">
             <h2 className="font-display font-bold text-h2 text-white mb-5">
               Passt das zu deinem Vorhaben?
             </h2>
@@ -258,12 +260,6 @@ export default function LeistungPage({ params }: Props) {
             <Link href="/kontakt" className="btn-primary">
               Projekt starten
             </Link>
-            <p className="text-sand/40 text-sm mt-7">
-              Oder direkt:{' '}
-              <a href={`mailto:${BUSINESS.email}`} className="text-sand/70 hover:text-white transition-colors">
-                {BUSINESS.email}
-              </a>
-            </p>
           </div>
         </section>
       </main>

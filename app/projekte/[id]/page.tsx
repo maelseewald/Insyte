@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import NachtDeko from '@/components/ui/NachtDeko'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Navbar from '@/components/layout/Navbar'
@@ -220,8 +221,9 @@ export default function ProjektDetail({ params }: Props) {
           </section>
         )}
 
-        <section className="bg-wald py-16 md:py-24 px-6">
-          <div className="mx-auto max-w-2xl text-center">
+        <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
+          <NachtDeko />
+          <div className="relative mx-auto max-w-2xl text-center">
             <h2 className="font-display font-bold text-h2 text-white mb-5">
               Etwas Ähnliches im Kopf?
             </h2>

@@ -4,7 +4,7 @@ import { standorte } from '@/lib/standorte'
 
 export default function Footer() {
   return (
-    <footer className="bg-wald border-t border-white/5 px-6 py-10">
+    <footer className="bg-nacht border-t border-white/5 px-6 py-10">
       <div className="mx-auto max-w-6xl flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Logo + tagline */}
         <div>
@@ -31,13 +31,6 @@ export default function Footer() {
               ab. Das `address`-Element macht den Bezug auch semantisch klar. */}
           <address className="text-sand/60 text-xs not-italic mt-2 leading-relaxed">
             {BUSINESS.street}, {BUSINESS.postalCode} {BUSINESS.city}
-            <br />
-            <a
-              href={`mailto:${BUSINESS.email}`}
-              className="inline-block py-1 hover:text-sand/80 transition-colors"
-            >
-              {BUSINESS.email}
-            </a>
             <br />
             <a
               href={`tel:${BUSINESS.phone}`}

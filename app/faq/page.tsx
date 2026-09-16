@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import NachtDeko from '@/components/ui/NachtDeko'
 import Link from 'next/link'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { faqGruppen, alleFragen } from '@/lib/faq'
 import FaqListe from '@/components/ui/FaqListe'
 import { leistungen } from '@/lib/leistungen'
-import { url, SITE_URL, BUSINESS } from '@/lib/site'
+import { url, SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Häufige Fragen zu Website, Preisen und Ablauf | Insyte',
@@ -128,8 +129,9 @@ export default function FaqPage() {
           </div>
         </section>
 
-        <section className="bg-wald py-16 md:py-24 px-6">
-          <div className="mx-auto max-w-2xl text-center">
+        <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
+          <NachtDeko />
+          <div className="relative mx-auto max-w-2xl text-center">
             <h2 className="font-display font-bold text-h2 text-white mb-5">
               Deine Frage war nicht dabei?
             </h2>
@@ -140,15 +142,6 @@ export default function FaqPage() {
             <Link href="/kontakt" className="btn-primary">
               Frage stellen
             </Link>
-            <p className="text-sand/40 text-sm mt-7">
-              Oder direkt:{' '}
-              <a
-                href={`mailto:${BUSINESS.email}`}
-                className="text-sand/70 hover:text-white transition-colors"
-              >
-                {BUSINESS.email}
-              </a>
-            </p>
           </div>
         </section>
       </main>
