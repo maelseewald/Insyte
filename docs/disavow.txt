@@ -1,0 +1,6 @@
+# Disavow file for insyte.ch
+# Erstellt am 16 Sep 2026
+# Format: domain:xyz.com bedeutet, ALLE Links von dieser Domain werden ignoriert
+
+domain:globalnetwork.in
+domain:seo-high-ranking.shop

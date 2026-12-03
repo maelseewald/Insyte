@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { url } from '@/lib/site'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
-import ProjektZeitstrahl from '@/components/sections/ProjektZeitstrahl'
+import ProjekteSeite from '@/components/sections/ProjekteSeite'
 
 export const metadata: Metadata = {
   title: 'Referenzen: Websites & Software-Projekte | Insyte',
@@ -25,7 +25,7 @@ export default function ProjektePage() {
     <>
       <Navbar />
       <main>
-        <ProjektZeitstrahl />
+        <ProjekteSeite />
       </main>
       <Footer />
     </>

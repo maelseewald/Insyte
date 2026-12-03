@@ -1,10 +1,15 @@
 import Link from 'next/link'
-import NachtDeko from '@/components/ui/NachtDeko'
+import StandortKarte from '@/components/ui/StandortKarte'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { type Standort, standortBySlug } from '@/lib/standorte'
 import { leistungen } from '@/lib/leistungen'
 import { url, SITE_URL } from '@/lib/site'
+import Abschluss from '@/components/bausteine/Abschluss'
+import TextAbschnitt, { Fliesstext } from '@/components/bausteine/TextAbschnitt'
+import ArrowIcon from '@/components/ui/ArrowIcon'
+import { brotkrumenSchema } from '@/lib/schema'
+import JsonLd from '@/components/ui/JsonLd'
 
 /**
  * Darstellung der Landingpages aus `lib/standorte.ts`.
@@ -20,14 +25,9 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
     .map((s) => standortBySlug(s))
     .filter((s): s is Standort => Boolean(s))
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Start', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: standort.eyebrow, item: url(pfad) },
-    ],
-  }
+  const breadcrumbSchema = brotkrumenSchema([
+    { name: standort.eyebrow, pfad: pfad },
+  ])
 
   /* Der Angebotskatalog fasst zusammen, was es hier gibt, und verbindet die
      Landingpage mit den Leistungen. Ohne ihn steht die Seite im Datenmodell
@@ -62,139 +62,105 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
   return (
     <>
       <Navbar />
-      {[breadcrumbSchema, katalogSchema].map((schema, i) => (
-        <script
-          key={i}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ))}
+      <JsonLd daten={[breadcrumbSchema, katalogSchema]} />
 
       <main>
-        <section className="bg-sand pt-28 pb-14 md:pt-40 md:pb-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <p className="label-mono text-gruen mb-5">{standort.eyebrow}</p>
-            <h1 className="font-display font-bold text-h1 text-wald text-balance mb-7">
-              {standort.h1}
-            </h1>
-            <p className="text-erde text-lg leading-relaxed max-w-2xl">
-              {standort.lead}
-            </p>
+        {/* Kopf: Text links, rechts die Karte als Platte mit Tiefe. Grün
+            steht nur auf dem Button. */}
+        <section className="overflow-hidden bg-sand px-6 pb-20 pt-32 md:pb-28 md:pt-40">
+          <div className="mx-auto grid max-w-seite items-center gap-14 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6">
+              <p className="label-mono label-mono-gross text-gruen mb-5">{standort.eyebrow}</p>
+              <h1 className="font-display font-bold text-h1-seite text-wald text-balance mb-7">
+                {standort.h1}
+              </h1>
+              <p className="text-erde text-lg leading-relaxed max-w-xl">
+                {standort.lead}
+              </p>
+              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href="/kontakt" className="btn-primary">
+                  Projekt starten
+                </Link>
+                <Link
+                  href="/leistungen"
+                  className="py-2 text-sm font-medium text-wald underline-offset-4 hover:underline"
+                >
+                  Leistungen ansehen
+                </Link>
+              </div>
+            </div>
+            <div
+              className={`mx-auto w-full lg:col-span-6 lg:col-start-7 ${
+                standort.karte === 'zuerich' ? 'max-w-sm lg:max-w-md' : 'max-w-xl'
+              }`}
+            >
+              <StandortKarte karte={standort.karte} />
+            </div>
           </div>
         </section>
 
-        {standort.abschnitte.map((a) => (
-          <section
-            key={a.titel}
-            className="bg-sand border-t border-leinen py-14 md:py-16 px-6"
-          >
-            <div className="mx-auto max-w-3xl">
-              <h2 className="font-display font-bold text-h2 text-wald mb-7">
-                {a.titel}
-              </h2>
-              <div className="flex flex-col gap-5">
-                {a.text.map((absatz, i) => (
-                  <p key={i} className="text-erde text-base leading-relaxed">
-                    {absatz}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </section>
+        {standort.abschnitte.map((a, i) => (
+          <TextAbschnitt key={a.titel} nummer={i + 1} titel={a.titel}>
+            <Fliesstext einstieg={i === 0}>
+              {a.text.map((absatz, j) => (
+                <p key={j}>{absatz}</p>
+              ))}
+            </Fliesstext>
+          </TextAbschnitt>
         ))}
 
         {/* Branchen: deckt Suchanfragen ab, die Leistung und Zielgruppe
             verbinden, ohne dass es je eine eigene Seite dafür braucht. */}
-        <section className="bg-sand border-t border-leinen py-14 md:py-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-display font-bold text-h2 text-wald mb-9">
-              {standort.branchenTitel}
-            </h2>
-            <div className="grid gap-8 sm:grid-cols-2">
-              {standort.branchen.map((b) => (
-                <div key={b.titel}>
-                  <h3 className="font-display font-bold text-h4 text-wald mb-2">
-                    {b.titel}
-                  </h3>
-                  <p className="text-erde text-base leading-relaxed">{b.text}</p>
-                </div>
-              ))}
-            </div>
+        <TextAbschnitt eyebrow="Branchen" titel={standort.branchenTitel} hintergrund="bg-white" trennlinie={false}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {standort.branchen.map((b) => (
+              <div key={b.titel} className="rounded-2xl border border-leinen bg-sand p-6 md:p-7">
+                <h3 className="font-display font-bold text-h4 text-wald">{b.titel}</h3>
+                <p className="mt-2 text-erde leading-relaxed">{b.text}</p>
+              </div>
+            ))}
           </div>
-        </section>
+        </TextAbschnitt>
 
         {/* Verweist auf die Leistungen, statt sie hier zu wiederholen.
             Die Seite soll schlank bleiben; die Preise stehen ohnehin dort. */}
-        <section className="bg-sand border-t border-leinen py-14 px-6">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-display font-bold text-h2 text-wald mb-5">
-              Was wir machen
-            </h2>
-            <p className="text-erde text-base leading-relaxed max-w-xl mb-7">
+        <TextAbschnitt eyebrow="Leistungen" titel="Was wir machen" trennlinie={false}>
+          <Fliesstext>
+            <p>
               Websites, Web-Apps und individuelle Software, dazu
               Suchmaschinenoptimierung sowie Hosting und Wartung. Was jeweils
               enthalten ist und was es kostet, steht bei den Leistungen.
             </p>
-            <Link
-              href="/leistungen"
-              className="group inline-flex items-center gap-2 text-sm font-medium text-gruen"
-            >
-              Alle Leistungen ansehen
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </Link>
-          </div>
-        </section>
+          </Fliesstext>
+          <Link href="/leistungen" className="group btn-primary gap-2 mt-8">
+            Alle Leistungen ansehen
+            <ArrowIcon bewegt />
+          </Link>
+        </TextAbschnitt>
 
         {verwandt.length > 0 && (
-          <section className="bg-sand border-t border-leinen py-14 px-6">
-            <div className="mx-auto max-w-3xl">
-              <h2 className="font-display font-bold text-h3 text-wald mb-6">
-                Auch interessant
-              </h2>
-              <ul className="flex flex-col gap-3 list-none p-0 m-0">
-                {verwandt.map((s) => (
-                  <li key={s.slug}>
-                    <Link
-                      href={`/${s.slug}`}
-                      className="text-erde hover:text-gruen transition-colors font-medium"
-                    >
-                      {s.h1}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          <TextAbschnitt eyebrow="Weiterlesen" titel="Auch interessant" klein>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {verwandt.map((s) => (
+                <li key={s.slug}>
+                  <Link
+                    href={`/${s.slug}`}
+                    className="group flex h-full items-center justify-between gap-4 rounded-2xl border border-leinen bg-white px-6 py-5 font-medium text-wald transition-colors hover:border-wald/30 hover:text-gruen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen"
+                  >
+                    {s.h1}
+                    <ArrowIcon bewegt className="shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </TextAbschnitt>
         )}
 
-        <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
-          <NachtDeko />
-          <div className="relative mx-auto max-w-2xl text-center">
-            <h2 className="font-display font-bold text-h2 text-white mb-5">
-              Reden wir über dein Vorhaben
-            </h2>
-            <p className="text-sand/70 text-base mb-9">
-              Schreib uns kurz, worum es geht. Wir melden uns innerhalb von
-              24 Stunden, und das Erstgespräch kostet nichts.
-            </p>
-            <Link href="/kontakt" className="btn-primary">
-              Projekt starten
-            </Link>
-          </div>
-        </section>
+        <Abschluss
+          titel="Reden wir über dein Vorhaben"
+          text="Schreib uns kurz, worum es geht. Wir melden uns innerhalb von 24 Stunden, und das Erstgespräch kostet nichts."
+          hintergrund="bg-sand"
+        />
       </main>
       <Footer />
     </>

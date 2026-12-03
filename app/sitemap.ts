@@ -3,6 +3,7 @@ import { url } from '@/lib/site'
 import { projectsByNewest } from '@/lib/projects'
 import { leistungSlugs } from '@/lib/leistungen'
 import { standortSlugs } from '@/lib/standorte'
+import { artikelNachDatum } from '@/lib/blog'
 
 /**
  * Ohne Sitemap findet Google neue Seiten nur über interne Links – die
@@ -19,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { pfad: '', prioritaet: 1, frequenz: 'monthly' },
     { pfad: '/leistungen', prioritaet: 0.9, frequenz: 'monthly' },
     { pfad: '/projekte', prioritaet: 0.9, frequenz: 'weekly' },
+    { pfad: '/blog', prioritaet: 0.7, frequenz: 'weekly' },
     { pfad: '/team', prioritaet: 0.7, frequenz: 'yearly' },
     { pfad: '/kontakt', prioritaet: 0.8, frequenz: 'yearly' },
     { pfad: '/faq', prioritaet: 0.7, frequenz: 'monthly' },
@@ -58,5 +60,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }))
 
-  return [...statisch, ...standorte, ...leistungen, ...projekte]
+  const blog = artikelNachDatum.map((a) => ({
+    url: url(`/blog/${a.slug}`),
+    lastModified: new Date(a.datum),
+    changeFrequency: 'yearly' as const,
+    priority: 0.6,
+  }))
+
+  return [...statisch, ...standorte, ...leistungen, ...projekte, ...blog]
 }

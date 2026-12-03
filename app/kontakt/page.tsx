@@ -33,7 +33,7 @@ export default function KontaktPage() {
         {/* Die Fragen, die vor dem ersten Gespräch am häufigsten kommen:
             Preis/Dauer und Zusammenarbeit. Der Rest steht auf /faq. */}
         <section className="bg-sand px-6 py-20 md:py-28">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[5fr_7fr] lg:gap-20">
+          <div className="mx-auto grid max-w-seite gap-10 lg:grid-cols-[5fr_7fr] lg:gap-20">
             <div>
               <p className="label-mono text-gruen mb-5">Häufige Fragen</p>
               <h2 className="font-display font-bold text-h2 text-wald text-balance">

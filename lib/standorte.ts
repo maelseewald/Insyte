@@ -13,7 +13,7 @@
  *
  *   webagentur-zuerich  → Nähe: Treffen vor Ort, Kanton Zürich
  *   webagentur-schweiz  → Distanz: ortsunabhängig arbeiten, Deutschschweiz
- *   webdesign-schweiz   → Schweizer Besonderheiten: Sprachen, Recht, Hosting
+ *   webdesign-zuerich   → Schweizer Besonderheiten: Sprachen, Recht, Hosting
  *
  * Die Seiten sind bewusst schlank: kein FAQ, keine wiederholte
  * Leistungsliste. Beides steht auf /faq und /leistungen und würde hier nur
@@ -32,6 +32,8 @@ export type Standort = {
   metaDescription: string
   eyebrow: string
   h1: string
+  /** Karte im Kopf: die ganze Schweiz oder nur der Kanton Zürich. */
+  karte: 'schweiz' | 'zuerich'
   lead: string
   abschnitte: Abschnitt[]
   /** Überschrift über den Branchen, je Seite anders formuliert. */
@@ -44,6 +46,7 @@ export type Standort = {
 const ALL: Standort[] = [
   {
     slug: 'webagentur-zuerich',
+    karte: 'zuerich',
     metaTitle: 'Webagentur Zürich für KMU: Websites ab CHF 1\'500 | Insyte',
     metaDescription:
       'Webagentur aus Zürich für KMU: Websites, Web-Apps, Software, SEO und Wartung. Ein fester Ansprechpartner, Treffen vor Ort möglich. Ab CHF 1\'500.',
@@ -96,11 +99,12 @@ const ALL: Standort[] = [
         text: 'Sport, Musik, Quartier. Meist geht es um Termine, Mitgliederinfos und eine Seite, die auch der nächste Vorstand noch pflegen kann, ohne jemanden fragen zu müssen.',
       },
     ],
-    verwandt: ['webagentur-schweiz', 'webdesign-schweiz'],
+    verwandt: ['webagentur-schweiz', 'webdesign-zuerich'],
   },
 
   {
     slug: 'webagentur-schweiz',
+    karte: 'schweiz',
     metaTitle: 'Webagentur Schweiz: ortsunabhängig für KMU | Insyte',
     metaDescription:
       'Schweizer Webagentur für KMU in der ganzen Deutschschweiz. Zusammenarbeit per Video, Abrechnung in CHF, Hosting und Recht nach Schweizer Vorgaben.',
@@ -149,17 +153,18 @@ const ALL: Standort[] = [
         text: 'Software, die einen Ablauf im Betrieb ablöst, hat mit dem Standort ohnehin nichts zu tun. Hier ist die Distanz kein Thema.',
       },
     ],
-    verwandt: ['webagentur-zuerich', 'webdesign-schweiz'],
+    verwandt: ['webagentur-zuerich', 'webdesign-zuerich'],
   },
 
   {
-    slug: 'webdesign-schweiz',
-    metaTitle: 'Webdesign Schweiz: Websites nach Schweizer Vorgaben | Insyte',
+    slug: 'webdesign-zuerich',
+    karte: 'schweiz',
+    metaTitle: 'Webdesign Zürich: Websites nach Schweizer Vorgaben | Insyte',
     metaDescription:
-      'Webdesign für Schweizer KMU: mehrsprachige Seiten, Rechtstexte nach Schweizer Recht, Hosting in der Schweiz, .ch-Domain. Ab CHF 1\'500.',
-    eyebrow: 'Webdesign Schweiz',
-    h1: 'Webdesign für Schweizer Betriebe',
-    lead: 'Eine Website für die Schweiz unterscheidet sich von einer für Deutschland an mehr Stellen, als die meisten erwarten. Sprache, Recht, Hosting und Domain gehören dazu, und jede dieser Stellen fällt auf, wenn sie falsch ist.',
+      'Webdesign aus Zürich für KMU: mehrsprachige Seiten, Rechtstexte nach Schweizer Recht, Hosting in der Schweiz, .ch-Domain. Ab CHF 1\'500.',
+    eyebrow: 'Webdesign Zürich',
+    h1: 'Webdesign aus Zürich, gemacht für die Schweiz',
+    lead: 'Wir gestalten Websites für Betriebe in Zürich und der ganzen Schweiz. Eine Website für die Schweiz unterscheidet sich von einer für Deutschland an mehr Stellen, als die meisten erwarten. Sprache, Recht, Hosting und Domain gehören dazu, und jede dieser Stellen fällt auf, wenn sie falsch ist.',
     abschnitte: [
       {
         titel: 'Sprache, die nicht nach Import klingt',

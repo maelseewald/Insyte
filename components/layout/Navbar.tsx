@@ -3,31 +3,15 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import ArrowIcon from '@/components/ui/ArrowIcon'
+import { heroReveal } from '@/lib/motion'
 
 const NAV_ITEMS = [
   { label: 'Leistungen', href: '/leistungen' },
   { label: 'Projekte', href: '/projekte' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Über uns', href: '/team' },
 ]
-
-function ArrowIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  )
-}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -53,13 +37,27 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Offenes Mobilmenü: Escape schliesst, die Seite dahinter scrollt nicht mit.
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', onKey)
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.documentElement.style.overflow = ''
+    }
+  }, [menuOpen])
+
   useEffect(() => {
     setMenuOpen(false)
     // Neue Seite, neue Sektionen: dunkel/hell frisch bestimmen.
     window.dispatchEvent(new Event('scroll'))
   }, [pathname])
 
-  const overDarkHero = overHero
+  // Offenes Mobilmenü: Leiste und Menü bilden eine helle Fläche. Die dunkle
+  // Hero-Fassung darüber sähe aus wie ein abgeschnittener Streifen Foto.
+  const overDarkHero = overHero && !menuOpen
 
   // Beim Scrollen zieht sich die Leiste zu einer zentrierten Pille zusammen:
   // schmaler, flacher, rund, mit Fläche. Bei offenem Mobilmenü bleibt sie
@@ -69,15 +67,25 @@ export default function Navbar() {
   const flaeche = overDarkHero
     ? 'bg-nacht/80 border-sand/10 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.7)]'
     : 'bg-sand/90 border-leinen shadow-[0_18px_40px_-24px_rgba(26,38,22,0.45)]'
-  const mitFlaeche = compact || scrolled
+  // Bei offenem Menü trägt die Kopfzeile selbst die Fläche (siehe unten),
+  // die Leiste darin bleibt durchsichtig.
+  const mitFlaeche = scrolled && !menuOpen
 
   return (
     <header
-      className="fixed top-0 inset-x-0 z-50 px-3"
+      // Offenes Mobilmenü: Vollbild. Leiste und Menü sind eine einzige helle
+      // Fläche über den ganzen Bildschirm.
+      className={`fixed top-0 inset-x-0 z-50 ${
+        menuOpen ? 'flex h-svh flex-col bg-sand md:h-auto md:bg-transparent' : 'px-3'
+      }`}
     >
       <div
-        className={`mx-auto flex flex-col border transition-[max-width,margin-top,padding,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-          compact ? 'max-w-[960px] mt-3 px-5 rounded-full' : 'max-w-[1440px] mt-0 px-3 lg:px-9 rounded-none'
+        className={`mx-auto flex w-full flex-col border transition-[max-width,margin-top,padding,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          compact
+            ? 'max-w-[960px] mt-3 px-5 rounded-full'
+            : menuOpen
+              ? 'max-w-full mt-0 px-[23px] rounded-none' /* + 1px Rahmen = px-6 wie das Menü */
+              : 'max-w-full mt-0 px-[11px] rounded-none'
         } ${mitFlaeche ? `backdrop-blur-md ${flaeche}` : 'bg-transparent border-transparent'}`}
       >
       <div
@@ -109,7 +117,7 @@ export default function Navbar() {
 
         {/* Desktop nav */}
         <nav
-          className="hidden md:flex items-center gap-9"
+          className="hidden md:flex items-center gap-1"
           aria-label="Hauptnavigation"
         >
           {NAV_ITEMS.map((item) => {
@@ -119,22 +127,30 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`group relative text-sm font-medium transition-colors duration-200 ${
+                className={`group relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen ${
                   overDarkHero
                     ? active
                       ? 'text-white'
                       : 'text-white/75 hover:text-white'
                     : active
                       ? 'text-wald'
-                      : 'text-erde hover:text-gruen'
+                      : 'text-erde hover:text-wald'
                 }`}
               >
-                {item.label}
+                {/* Fläche hinter dem Wort statt Unterstrich: blendet beim
+                    Hover weich ein und wächst dabei leicht auf. Die aktive
+                    Seite trägt sie dauerhaft. */}
                 <span
-                  className={`absolute -bottom-1 left-0 h-0.5 bg-gruen transition-all duration-300 ${
-                    active ? 'w-full' : 'w-0 group-hover:w-full'
+                  aria-hidden="true"
+                  className={`absolute inset-0 rounded-full transition-[opacity,transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    overDarkHero ? 'bg-white/10' : 'bg-wald/[0.07]'
+                  } ${
+                    active
+                      ? 'opacity-100 scale-100'
+                      : 'opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100'
                   }`}
                 />
+                <span className="relative">{item.label}</span>
               </Link>
             )
           })}
@@ -150,15 +166,15 @@ export default function Navbar() {
           }`}
         >
           Kontakt
-          <ArrowIcon className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none" />
+          <ArrowIcon bewegt />
         </Link>
 
         {/* Mobile hamburger — p-2.5 statt p-1: mit dem 24px-Symbol ergibt
             das eine Trefferfläche von 44px, die Untergrenze für einen
             Daumen. Der negative Rand hält die Optik am alten Platz. */}
         <button
-          className={`md:hidden p-2.5 -mr-2.5 transition-colors duration-300 ${
-            overDarkHero && !menuOpen ? 'text-white' : 'text-wald'
+          className={`md:hidden p-2.5 -mr-2.5 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen ${
+            overDarkHero ? 'text-white' : 'text-wald'
           }`}
           onClick={() => setMenuOpen((o) => !o)}
           aria-label={menuOpen ? 'Menü schliessen' : 'Menü öffnen'}
@@ -198,44 +214,45 @@ export default function Navbar() {
 
       </div>
 
-      {/* Mobile slide-down menu */}
+      {/* Mobilmenü im Vollbild: grosse Menüpunkte, Kontakt unten in
+          Daumenreichweite. Die Punkte blenden gestaffelt ein. */}
       {menuOpen && (
         <nav
-          // Deckend, nicht `bg-sand/95 backdrop-blur-sm`: das Weichzeichnen
-          // greift innerhalb der Kopfzeile nicht, die selbst schon eines
-          // setzt — der Seiteninhalt las sich dadurch mitten durch die
-          // Menüpunkte hindurch.
-          className="md:hidden -mx-3 bg-sand border-t border-leinen px-6 py-4 flex flex-col gap-1 shadow-[0_18px_28px_-24px_rgba(26,38,22,0.5)]"
+          className="md:hidden flex flex-1 flex-col overflow-y-auto px-6 pt-4 pb-10"
           aria-label="Mobile Navigation"
         >
-          {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                // Die ganze Zeile ist die Trefferfläche, nicht nur das
-                // Wort: `w-fit py-1` ergab 30px hohe Ziele, die auf dem
-                // Handy schwer zu treffen sind.
-                className={`block py-3 text-base font-medium transition-colors ${
-                  active
-                    ? 'text-wald underline decoration-gruen decoration-2 underline-offset-4'
-                    : 'text-erde hover:text-gruen'
-                }`}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
-          <Link
-            href="/kontakt"
-            className="btn-primary text-center mt-2"
-            onClick={() => setMenuOpen(false)}
-          >
-            Kontakt
-          </Link>
+          <ul className="border-t border-leinen">
+            {NAV_ITEMS.map((item, i) => {
+              const active = pathname === item.href
+              return (
+                <li key={item.href} className="hero-in border-b border-leinen" style={heroReveal(0.04 + i * 0.05)}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`group flex items-center justify-between py-5 font-display font-bold text-h2 transition-colors ${
+                      active ? 'text-gruen' : 'text-wald hover:text-gruen'
+                    }`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {item.label}
+                    <ArrowIcon bewegt />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+
+          <div className="hero-in mt-auto pt-10" style={heroReveal(0.28)}>
+            <p className="mb-4 text-sm text-erde">Antwort innerhalb von 24 Stunden, das Erstgespräch kostet nichts.</p>
+            <Link
+              href="/kontakt"
+              className="group btn-primary w-full"
+              onClick={() => setMenuOpen(false)}
+            >
+              Projekt starten
+              <ArrowIcon bewegt />
+            </Link>
+          </div>
         </nav>
       )}
     </header>

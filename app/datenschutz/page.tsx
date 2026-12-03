@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { url } from '@/lib/site'
-import Link from 'next/link'
+import Navbar from '@/components/layout/Navbar'
+import Footer from '@/components/layout/Footer'
+import SeitenTitel from '@/components/bausteine/SeitenTitel'
+import TextAbschnitt, { Fliesstext } from '@/components/bausteine/TextAbschnitt'
 
 export const metadata: Metadata = {
   title: 'Datenschutzerklärung von Insyte',
@@ -12,69 +15,65 @@ export const metadata: Metadata = {
 
 export default function Datenschutz() {
   return (
-    <main className="min-h-screen bg-sand px-6 py-20 md:py-24">
-      <div className="mx-auto max-w-2xl">
-        <Link
-          href="/"
-          className="text-gruen text-sm hover:brightness-110 mb-8 block"
-        >
-          ← Zurück
-        </Link>
-        {/* Rechtsseiten laufen bewusst eine Stufe kleiner: "Datenschutz-
-            erklärung" ist ein unteilbares Wort und würde in h1-Grösse auf
-            dem Handy über den Rand laufen. */}
-        <h1 className="font-display font-bold text-h2 text-wald text-balance mb-8">
-          Datenschutzerklärung
-        </h1>
-        <div className="text-erde text-base leading-relaxed space-y-4">
-          <p>
-            <strong>Verantwortliche Person:</strong>
-            <br />
-            Mael Seewald, Segantinistrasse 200, 8049 Zürich
-            <br />
-            <a href="mailto:info@insyte.ch" className="text-gruen">
-              info@insyte.ch
-            </a>
-          </p>
+    <>
+      <Navbar />
+      <main>
+        {/* „Datenschutzerklärung" ist ein langes, unteilbares Wort: der
+            weiche Trennstrich erlaubt den Umbruch auf dem Handy, statt dass
+            der Titel über den Rand läuft. */}
+        <SeitenTitel
+          eyebrow="Gemäss Schweizer Datenschutzgesetz (DSG)"
+          titel={'Datenschutz­erklärung'}
+          hintergrund="bg-sand"
+        />
 
-          <h2 className="font-display font-bold text-h3 text-wald pt-4">
-            1. Kontaktformular
-          </h2>
-          <p>
-            Wenn du das Kontaktformular nutzt, werden folgende Daten erhoben:
-            Name, E-Mail-Adresse und deine Nachricht. Diese Daten werden
-            ausschliesslich zur Beantwortung deiner Anfrage verwendet und nicht
-            an Dritte weitergegeben. Der E-Mail-Versand erfolgt über Resend
-            (resend.com).
-          </p>
+        <div className="bg-sand pt-10 pb-16 md:pb-24">
+          <TextAbschnitt eyebrow="00" titel="Verantwortliche Person" klein>
+            <Fliesstext>
+              <p>
+                Mael Seewald, Segantinistrasse 200, 8049 Zürich
+                <br />
+                <a href="mailto:info@insyte.ch">info@insyte.ch</a>
+              </p>
+            </Fliesstext>
+          </TextAbschnitt>
 
-          <h2 className="font-display font-bold text-h3 text-wald pt-4">
-            2. Hosting
-          </h2>
-          <p>
-            Diese Website wird über Vercel (vercel.com) gehostet. Vercel kann
-            technische Zugriffsdaten (IP-Adresse, Zeitstempel) protokollieren.
-            Weitere Informationen findest du in der Datenschutzerklärung von
-            Vercel.
-          </p>
+          <TextAbschnitt nummer={1} titel="Kontaktformular" klein>
+            <Fliesstext>
+              <p>
+                Wenn du das Kontaktformular nutzt, werden folgende Daten erhoben:
+                Name, E-Mail-Adresse und deine Nachricht. Diese Daten werden
+                ausschliesslich zur Beantwortung deiner Anfrage verwendet und nicht
+                an Dritte weitergegeben. Der E-Mail-Versand erfolgt über Resend
+                (resend.com).
+              </p>
+            </Fliesstext>
+          </TextAbschnitt>
 
-          <h2 className="font-display font-bold text-h3 text-wald pt-4">
-            3. Deine Rechte
-          </h2>
-          <p>
-            Du hast jederzeit das Recht auf Auskunft, Berichtigung oder Löschung
-            deiner gespeicherten Daten. Schreib dazu an{' '}
-            <a href="mailto:info@insyte.ch" className="text-gruen">
-              info@insyte.ch
-            </a>
-            .
-          </p>
+          <TextAbschnitt nummer={2} titel="Hosting" klein>
+            <Fliesstext>
+              <p>
+                Diese Website wird über Vercel (vercel.com) gehostet. Vercel kann
+                technische Zugriffsdaten (IP-Adresse, Zeitstempel) protokollieren.
+                Weitere Informationen findest du in der Datenschutzerklärung von
+                Vercel.
+              </p>
+            </Fliesstext>
+          </TextAbschnitt>
 
-          <p className="text-sm text-erde/60 pt-2">
-            Diese Erklärung gilt gemäss Schweizer Datenschutzgesetz (DSG).
-          </p>
+          <TextAbschnitt nummer={3} titel="Deine Rechte" klein>
+            <Fliesstext>
+              <p>
+                Du hast jederzeit das Recht auf Auskunft, Berichtigung oder Löschung
+                deiner gespeicherten Daten. Schreib dazu an{' '}
+                <a href="mailto:info@insyte.ch">info@insyte.ch</a>.
+              </p>
+              <p>Diese Erklärung gilt gemäss Schweizer Datenschutzgesetz (DSG).</p>
+            </Fliesstext>
+          </TextAbschnitt>
         </div>
-      </div>
-    </main>
+      </main>
+      <Footer />
+    </>
   )
 }

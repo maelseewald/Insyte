@@ -17,6 +17,14 @@ export function url(path = ''): string {
 }
 
 /**
+ * Feste Kennungen für die strukturierten Daten (JSON-LD). Firma und Person
+ * verweisen über diese `@id`s aufeinander, damit Google beide als
+ * zusammengehörige Entitäten führt und nicht als zwei zufällige Namen.
+ */
+export const ORGANISATION_ID = `${SITE_URL}/#organization`
+export const PERSON_ID = `${SITE_URL}/team#mael-seewald`
+
+/**
  * Stammdaten für JSON-LD und den Footer. Deckungsgleich mit dem Impressum –
  * Google gleicht diese Angaben mit anderen Quellen ab (Business-Profil,
  * Verzeichnisse), Abweichungen schwächen das lokale Signal.

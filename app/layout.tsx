@@ -1,38 +1,32 @@
 import type { Metadata } from 'next'
-import {
-  Inter,
-  Bricolage_Grotesque,
-  JetBrains_Mono,
-  Permanent_Marker,
-} from 'next/font/google'
-import SmoothScroll from '@/components/SmoothScroll'
-import { SITE_URL, BUSINESS } from '@/lib/site'
+import localFont from 'next/font/local'
+import SmoothScroll from '@/components/layout/SmoothScroll'
+import { SITE_URL, BUSINESS, ORGANISATION_ID, PERSON_ID } from '@/lib/site'
 import './globals.css'
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ['latin'],
+/* Schriften liegen lokal in app/fonts (lateinischer Zeichensatz von Google
+   Fonts, variable Dateien: eine Datei deckt alle Schnitte ab). Über
+   next/font/google wäre der Build von Google abhängig: Next.js 14 fragt mit
+   einer alten Browserkennung an und bekommt seit Ende 2026 Links ohne
+   Dateiendung zurück, daran bricht der Build ab. */
+const interTight = localFont({
+  src: './fonts/InterTight-latin.woff2',
+  weight: '100 900',
   variable: '--font-display',
   display: 'swap',
 })
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const inter = localFont({
+  src: './fonts/Inter-latin.woff2',
+  weight: '100 900',
   variable: '--font-inter',
   display: 'swap',
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['500'],
+const jetbrainsMono = localFont({
+  src: './fonts/JetBrainsMono-latin.woff2',
+  weight: '100 800',
   variable: '--font-mono',
-  display: 'swap',
-})
-
-const marker = Permanent_Marker({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-marker',
   display: 'swap',
 })
 
@@ -71,7 +65,7 @@ export const metadata: Metadata = {
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
-  '@id': `${SITE_URL}/#organization`,
+  '@id': ORGANISATION_ID,
   name: BUSINESS.name,
   legalName: BUSINESS.legalName,
   url: SITE_URL,
@@ -93,7 +87,9 @@ const organizationSchema = {
     longitude: BUSINESS.longitude,
   },
   areaServed: { '@type': 'Country', name: 'Schweiz' },
-  founder: { '@type': 'Person', name: 'Mael Seewald' },
+  // Verweist auf die Person auf /team. Der Name steht trotzdem dabei, weil
+  // die vollständige Beschreibung nur auf /team ausgegeben wird.
+  founder: { '@type': 'Person', '@id': PERSON_ID, name: 'Mael Seewald' },
   knowsLanguage: ['de-CH', 'en'],
   /* Der Kartenlink verbindet die Adresse mit Google Maps. Ersetzt kein
      Business-Profil, hilft aber beim Abgleich der Angaben. */
@@ -116,7 +112,7 @@ export default function RootLayout({
        `og:locale` (de_CH) überein, das ohnehin schon gesetzt war. */
     <html
       lang="de-CH"
-      className={`${bricolage.variable} ${inter.variable} ${jetbrainsMono.variable} ${marker.variable}`}
+      className={`${interTight.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="flex min-h-svh flex-col bg-sand text-erde font-sans antialiased">
         <script

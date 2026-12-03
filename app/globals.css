@@ -10,7 +10,7 @@ main {
   flex: 1 0 auto;
 }
 
-/* Smooth scrolling is handled by Lenis (see components/SmoothScroll.tsx).
+/* Smooth scrolling is handled by Lenis (see components/layout/SmoothScroll.tsx).
    Recommended Lenis base styles: */
 html.lenis,
 html.lenis body {
@@ -29,94 +29,57 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Buttons nach dem Vorbild von velour-art.com: beim Hover bewegt sich
-   nichts. Kein Anheben, kein Skalieren, kein Helligkeitsfilter — nur ein
-   Farbwechsel über 150ms. Das federnde Hüpfen aus `transition-all` plus
-   translate plus scale war der Grund, warum sie unruhig wirkten.
-
-   Der sekundäre Button kehrt sich beim Hover vollständig um (Rahmen wird
-   deckend, Fläche füllt, Text invertiert) statt nur aufzuhellen. */
+/* Buttons als Pillen, überall gleich. Beim Hover nur ein ruhiger
+   Farbwechsel, kein Auffahren einer dunklen Fläche:
+   - primär: Grün wird eine Spur dunkler
+   - sekundär: weisse Fläche, Rahmen wird kräftiger, Text bleibt dunkel
+   Die Pfeil-Icons in den Buttons verschieben sich per `group-hover`. */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg
-           bg-gruen px-7 py-4 text-sm font-medium text-white
+    @apply inline-flex items-center justify-center gap-2 rounded-full
+           bg-gruen px-7 py-3.5 text-sm font-medium text-white
+           shadow-[0_8px_20px_-10px_rgba(46,125,79,0.7)]
+           transition-[background-color,box-shadow] duration-200 ease-out
+           hover:bg-gruen-dunkel hover:shadow-[0_10px_24px_-10px_rgba(46,125,79,0.85)]
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen focus-visible:ring-offset-2 focus-visible:ring-offset-sand;
-    background-image: linear-gradient(
-      theme('colors.gruen-dunkel'),
-      theme('colors.gruen-dunkel')
-    );
-    background-repeat: no-repeat;
-    background-position: bottom center;
-    background-size: 100% 0%;
-    transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                color 0.2s ease-out;
-  }
-  .btn-primary:hover {
-    background-size: 100% 100%;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg
-           border border-wald/25 px-7 py-4 text-sm font-medium text-wald
+    @apply inline-flex items-center justify-center gap-2 rounded-full
+           border border-wald/20 bg-white/60 px-7 py-3.5 text-sm font-medium text-wald
+           transition-[background-color,border-color] duration-200 ease-out
+           hover:border-wald/45 hover:bg-white
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wald focus-visible:ring-offset-2 focus-visible:ring-offset-sand;
-    background-image: linear-gradient(
-      theme('colors.wald'),
-      theme('colors.wald')
-    );
-    background-repeat: no-repeat;
-    background-position: bottom center;
-    background-size: 100% 0%;
-    /* Der Textwechsel bekommt etwas Verzug, damit er kippt, wenn die
-       Füllung schon oben ist — sonst wird die Schrift hell, bevor der
-       Hintergrund dunkel genug ist, und ist kurz kaum lesbar. */
-    transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                color 0.18s ease-out 0.1s,
-                border-color 0.2s ease-out;
-  }
-  .btn-secondary:hover {
-    background-size: 100% 100%;
-    @apply border-wald text-sand;
   }
 
-  /* Ohne Bewegung: der Farbwechsel passiert, aber ohne Auffahren. */
-  @media (prefers-reduced-motion: reduce) {
-    .btn-primary,
-    .btn-secondary {
-      transition-duration: 0.15s, 0.15s, 0.15s;
-    }
-    .btn-primary:hover,
-    .btn-secondary:hover {
-      background-size: 100% 100%;
-    }
-  }
-
-  /* Pillenform nur für den dunklen Homepage-Hero (components/sections/Hero.tsx)
-     — bewusst eigene Klassen statt .btn-primary/.btn-secondary zu ändern,
-     die sitehweit die eckige Form behalten. */
+  /* Varianten für dunklen Grund (Hero, dunkle Flächen): gleiche Pillenform
+     wie .btn-primary/.btn-secondary, Farben passend zum dunklen Hintergrund. */
   .hero-btn-primary {
-    @apply inline-flex items-center gap-2 rounded-full bg-gruen px-6 py-3.5
+    @apply inline-flex items-center gap-2 rounded-full bg-gruen px-7 py-3.5
            text-sm font-medium text-white transition-colors duration-200
            hover:bg-gruen-dunkel
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen focus-visible:ring-offset-2 focus-visible:ring-offset-nacht;
   }
 
   .hero-btn-secondary {
-    @apply inline-flex items-center gap-2 rounded-full border border-sand/25 px-6 py-3.5
+    @apply inline-flex items-center gap-2 rounded-full border border-sand/25 px-7 py-3.5
            text-sm font-medium text-sand transition-colors duration-200
-           hover:border-sand/50
+           hover:border-sand/60 hover:bg-white/10
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-nacht;
   }
 }
 
 /* ---------------------------------------------------------------
-   Homepage-Hero, dunkle Variante (components/sections/Hero.tsx)
+   Einblendungen
 
-   Einziger dunkler Abschnitt oberhalb des Falzes — Navbar.tsx erkennt
-   das über `pathname === '/'` und färbt sich entsprechend ein, solange
-   nicht gescrollt wurde.
+   `.hero-in`: Seitenköpfe (components/bausteine/SeitenKopf.tsx und
+   SeitenTitel.tsx, Homepage-Hero). Läuft ab dem ersten Paint, ohne auf
+   die Hydration zu warten, gestaffelt über --hero-in-delay (siehe
+   `heroReveal` in lib/motion.ts). `both`: vor Beginn unsichtbar, danach
+   stehen bleiben.
+
+   `.hero-zoom`: Fotos im Seitenkopf zoomen beim Laden langsam heraus.
    --------------------------------------------------------------- */
-/* Einblendung ab dem ersten Paint, gestaffelt über --hero-in-delay.
-   `both`: vor Beginn unsichtbar, danach stehen bleiben. */
 .hero-in {
   animation: hero-in 0.5s ease-out both;
   animation-delay: var(--hero-in-delay, 0s);
@@ -127,95 +90,29 @@ html.lenis body {
   to   { opacity: 1; transform: none; }
 }
 
+.hero-zoom {
+  animation: hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-zoom {
+  from { transform: scale(1.12); }
+  to   { transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-in {
+  .hero-in,
+  .hero-zoom {
     animation: none;
   }
 }
 
-.hero-eyebrow {
-  font-family: theme('fontFamily.mono');
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: theme('colors.sand / 55%');
-}
+/* ---------------------------------------------------------------
+   Dekor für dunkle Flächen ohne Foto (components/ui/NachtDeko.tsx)
 
-.hero-stat-value {
-  font-family: theme('fontFamily.display');
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: theme('colors.white');
-  line-height: 1.2;
-}
-
-.hero-stat-label {
-  font-size: 0.72rem;
-  color: theme('colors.sand / 50%');
-}
-
-/* Hintergrund nach Vorlage, als CSS statt Bilddatei: kein Asset, skaliert
-   verlustfrei mit dem Viewport, und lässt sich animieren.
-
-   Drei Ebenen: die Vignette plus ein sanfter Schein (statisch), dazu zwei
-   Scheiben, deren Kante leuchtet wie bei einer Finsternis. Die Fläche innen
-   bleibt dunkel, ein schmaler Ring an der Kante hellt auf und läuft nach
-   aussen weich aus. Oben rechts liegt die Scheibe fast ganz ausserhalb,
-   sichtbar bleibt ihr unterer linker Bogen; unten links dasselbe
-   gespiegelt. Die Scheiben atmen und driften langsam, gegenläufig. */
-.hero-bg-glow {
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle 60vh at 72% 8%,
-      rgba(214, 237, 224, 0.06),
-      transparent 70%),
-    radial-gradient(ellipse 95% 85% at 50% 50%,
-      transparent 60%,
-      rgba(0, 0, 0, 0.4) 100%);
-}
-
-.hero-bg-orb {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-
-.hero-bg-orb-1 {
-  background-image:
-    radial-gradient(circle 47vh at 80% -1%,
-      rgba(214, 237, 224, 0.04) 0 82.6%,
-      rgba(214, 237, 224, 0.24) 83%,
-      rgba(214, 237, 224, 0.05) 85.5%,
-      transparent 96%);
-  transform-origin: 80% -1%;
-  animation: hero-orb-1 14s ease-in-out infinite alternate;
-}
-
-.hero-bg-orb-2 {
-  background-image:
-    radial-gradient(ellipse 120vw 150vh at 80% 205%,
-      rgba(214, 237, 224, 0.025) 0 99.3%,
-      rgba(214, 237, 224, 0.16) 99.6%,
-      rgba(214, 237, 224, 0.035) 101.5%,
-      transparent 109%);
-  transform-origin: 80% 205%;
-  animation: hero-orb-2 18s ease-in-out infinite alternate;
-}
-
-@keyframes hero-orb-1 {
-  from { transform: translate(0, 0) scale(1); }
-  to   { transform: translate(-10px, 14px) scale(1.035); }
-}
-
-@keyframes hero-orb-2 {
-  from { transform: translate(0, 0) scale(1.02); }
-  to   { transform: translate(14px, -10px) scale(1); }
-}
-
-/* Dekor für alle übrigen dunklen Flächen (components/ui/NachtDeko.tsx):
-   dieselben Leuchtkanten wie im Hero, aber in Prozent der Fläche statt in
-   vh, damit sie auch in einem 400 px hohen CTA-Block sichtbar sind. */
+   Zwei Scheiben, deren Kante leuchtet wie bei einer Finsternis, dazu eine
+   Vignette. In Prozent der Fläche, damit sie auch in einem 400 px hohen
+   Block sichtbar sind. Die Scheiben atmen langsam.
+   --------------------------------------------------------------- */
 .nacht-deko {
   position: absolute;
   inset: 0;
@@ -256,368 +153,25 @@ html.lenis body {
   }
 }
 
-/* Gestrichelter Kreis mit Wegpunkten plus Fluchtlinien — Eindruck einer
-   technischen Konstruktionszeichnung, sehr leise, rein dekorativ. */
-.hero-bg-rings {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.hero-bg-rings circle.ring {
-  fill: none;
-  stroke: theme('colors.salbei');
-  stroke-opacity: 0.22;
-  stroke-width: 1;
-  stroke-dasharray: 5 6;
-  /* Dreht sich um die eigene Mitte: die Striche wandern langsam auf der
-     Bahn, die Wegpunkte bleiben stehen. */
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: hero-orbit 90s linear infinite;
-}
-
-@keyframes hero-orbit {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-bg-orb,
-  .hero-bg-rings circle.ring {
-    animation: none;
-  }
-}
-
-.hero-bg-rings line {
-  stroke: theme('colors.salbei');
-  stroke-width: 1;
-}
-
-.hero-bg-rings line.solid {
-  stroke-opacity: 0.18;
-}
-
-.hero-bg-rings line.dashed {
-  stroke-opacity: 0.14;
-  stroke-dasharray: 5 6;
-}
-
-.hero-bg-rings circle.dot {
-  fill: theme('colors.salbei');
-  fill-opacity: 0.6;
-}
-
-/* Kleine, kaum sichtbare Wortlisten am rechten Rand — Eindruck von
-   Beschriftung/Konstruktion, wiederholt nur, was Headline/Marke schon
-   sagen, deshalb Teil der aria-hidden Dekoration. */
-.hero-side-label {
+/* ---------------------------------------------------------------
+   Eyebrow-Labels: kleine Mono-Versalien über Titeln.
+   `.label-mono-gross` für Seitenköpfe und Abschnittstitel, neben grossen
+   Headlines wirken 11px verloren.
+   --------------------------------------------------------------- */
+.label-mono {
   font-family: theme('fontFamily.mono');
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  line-height: 1.9;
-  color: theme('colors.sand / 30%');
-  text-align: right;
-  white-space: nowrap;
+  font-weight: 500;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
 }
 
-.hero-side-dash {
-  width: 1.5rem;
-  height: 2px;
-  margin-top: 0.5rem;
-  margin-left: auto;
-  background-color: theme('colors.gruen');
+.label-mono.label-mono-gross {
+  font-size: 0.8125rem;
 }
 
 /* ---------------------------------------------------------------
-   3D-Leistungsstapel (components/ui/HeroStack3D.tsx)
-
-   Der Canvas trägt nur die Geometrie/das Licht; Titel, Text und Pfeil
-   jeder Karte sind echtes HTML, das drei über `Html transform` auf die
-   gerenderte Fläche legt — deshalb hier ganz normale Tailwind-Grössen
-   statt Canvas-Einheiten.
-   --------------------------------------------------------------- */
-.stack3d-canvas {
-  /* Feste, am Viewport orientierte Höhe statt `height: 100%` (löste sich
-     gegen den Grid-Elternteil unzuverlässig auf) und statt `aspect-ratio`
-     (wurde in der breiten Spalte höher als der Viewport, die unterste
-     Karte lag unter dem Falz). */
-  position: relative;
-  width: 100%;
-  height: clamp(20rem, 55svh, 30rem);
-}
-
-/* 100svh minus Kopfzeilen-Abstand (pt-28 = 7rem), Fussabstand (pb-16 = 4rem)
-   und Luft (3rem): so bleibt der ganze Hero — Text, Zahlen, alle drei
-   Karten — ohne Scrollen sichtbar. */
-@media (min-width: 1024px) {
-  .stack3d-canvas {
-    height: clamp(22rem, calc(100svh - 14rem), 34rem);
-  }
-}
-
-/* Fallback ohne WebGL: dieselben drei Karten als CSS-3D-Fächer. Die
-   Fläche bekommt ihre Farbe hier vom Wrapper (im Canvas liefert sie das
-   Mesh). Massstab über --s, damit der Stapel in schmale Spalten passt. */
-.stack-fallback {
-  --s: 0.8;
-  position: relative;
-  perspective: 1400px;
-}
-
-@media (min-width: 1280px) {
-  .stack-fallback { --s: 0.95; }
-}
-
-.stack-fallback-card {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  border-radius: 0.85rem;
-  transform-style: preserve-3d;
-  transform:
-    translate(-50%, -50%)
-    rotateX(20deg) rotateY(-12deg) rotate(-7deg)
-    translate3d(calc(var(--i) * -34px), calc(var(--i) * 150px - 200px), calc(var(--i) * -40px))
-    scale(var(--s));
-  z-index: calc(3 - var(--i));
-}
-
-.stack-card {
-  /* Breite/Höhe kommen inline aus HeroStack3D.tsx (CARD_PX) und sind
-     deckungsgleich mit der 3D-Fläche — die Fläche liefert die Farbe, das
-     HTML nur Inhalt und Schatten. */
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 1.3rem 1.4rem;
-  border-radius: 0.85rem;
-  /* Diffuser, kaum versetzter Umgebungsschatten: trennt die Ebenen, ohne
-     als zweite, dunkle Karte darunter zu wirken. */
-  box-shadow:
-    0 10px 30px -6px rgba(4, 10, 7, 0.45),
-    0 1px 3px rgba(4, 10, 7, 0.3);
-  user-select: none;
-  transform-style: preserve-3d;
-}
-
-/* drei legt die Karte in zwei Wrapper-Divs; der mittlere (mit der
-   matrix3d) flacht Kinder standardmässig ab. Ohne preserve-3d dort hätte
-   die Tiefe der Kantenebenen keine Wirkung. */
-.stack3d-canvas div:has(> div > .stack-card) {
-  transform-style: preserve-3d;
-}
-
-/* Kartendicke: zwei Ebenen hinter der Fläche, gleiche Form, etwas dunkler.
-   An den nach hinten kippenden Kanten (unten, links) werden sie als
-   Kante sichtbar, wie bei einer echten dicken Karte. */
-.stack-card::before,
-.stack-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  z-index: -1;
-}
-
-.stack-card::after { transform: translateZ(-6px); }
-.stack-card::before { transform: translateZ(-12px); }
-
-.stack-card-light::after  { background-color: #E4E5DF; }
-.stack-card-light::before { background-color: #CFD2CA; }
-.stack-card-dark::after   { background-color: #0A0F0C; }
-.stack-card-dark::before  { background-color: #060907; }
-
-.stack-card-light {
-  color: theme('colors.wald');
-}
-
-.stack-card-dark {
-  color: theme('colors.sand');
-}
-
-.stack-card-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 0.65rem;
-  background-color: theme('colors.salbei');
-  margin-bottom: 0.8rem;
-}
-
-.stack-card-dark .stack-card-icon {
-  background-color: rgba(214, 237, 224, 0.12);
-}
-
-.stack-card-title {
-  font-family: theme('fontFamily.display');
-  font-weight: 700;
-  font-size: 1.55rem;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.35rem;
-}
-
-.stack-card-tagline {
-  font-size: 0.86rem;
-  line-height: 1.35;
-  opacity: 0.72;
-  white-space: pre-line;
-}
-
-.stack-card-accent {
-  position: absolute;
-  left: 1.4rem;
-  bottom: 1.25rem;
-  width: 2rem;
-  height: 3px;
-  border-radius: 999px;
-  background-color: theme('colors.gruen');
-}
-
-.stack-card-image {
-  position: absolute;
-  right: 1.25rem;
-  bottom: 1.15rem;
-  width: 9.25rem;
-  height: 5.2rem;
-  border-radius: 0.55rem;
-  box-shadow: 0 10px 22px -10px rgba(4, 10, 7, 0.7);
-}
-
-.stack-card-arrow {
-  position: absolute;
-  right: 1.25rem;
-  top: 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 999px;
-  border: 1px solid currentColor;
-  opacity: 0.75;
-  color: inherit;
-}
-
-/* Die mittlere Karte (SEO) ist selbst schon grau-grün; ihre Kanten eine
-   Stufe dunkler als die der weissen. */
-.stack-card[style*="rgb(226, 230, 224)"]::after  { background-color: #CFD4CD; }
-.stack-card[style*="rgb(226, 230, 224)"]::before { background-color: #B9BFB8; }
-
-/* Auf den Karten ohne Bild sitzt der Pfeil unten rechts wie in der Vorlage. */
-.stack-card:not(:has(.stack-card-image)) .stack-card-arrow {
-  top: auto;
-  bottom: 1.05rem;
-}
-
-.stack-card-dark .stack-card-arrow {
-  color: theme('colors.salbei');
-}
-
-/* ---------------------------------------------------------------
-   Schreibmaschinen-Effekt (components/ui/Typewriter.tsx)
-
-   Basiszustand ist sichtbar; erst die Animation blendet das Zeichen
-   über `backwards` für die Dauer der Verzögerung aus. Fällt CSS aus,
-   steht der Text also trotzdem da.
-   --------------------------------------------------------------- */
-.ty-char {
-  position: relative;
-  animation: ty-reveal 1ms linear backwards;
-}
-
-/* Cursor reitet mit: sichtbar genau in dem Fenster zwischen diesem
-   Zeichen und dem nächsten. */
-.ty-char::after {
-  content: '';
-  position: absolute;
-  right: -0.06em;
-  top: 0.08em;
-  bottom: 0.12em;
-  width: 2px;
-  background-color: theme('colors.gruen');
-  opacity: 0;
-  animation: ty-cursor var(--ty-step, 12ms) steps(1) backwards;
-  animation-delay: inherit;
-}
-
-@keyframes ty-reveal {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes ty-cursor {
-  from { opacity: 1; }
-  to   { opacity: 1; }
-}
-
-/* ---------------------------------------------------------------
-   Marker-Akzent (components/ui/PaintedWord.tsx)
-   --------------------------------------------------------------- */
-/* Der Akzent liegt nicht HINTER dem Text, er IST der Text: mit dem Stift
-   geschrieben statt mit dem Marker übermalt.
-
-   Entscheidend ist nicht die Schrift allein, sondern die haarfeine Kontur
-   in derselben Farbe. `paint-order: stroke fill` zeichnet sie unter die
-   Füllung — die Glyphen werden minimal dicker, ihre Kanten weicher, und
-   das Wort liest sich als aufgetragene Tinte statt als Schriftart. */
-.painted-word {
-  font-family: theme('fontFamily.marker');
-  font-weight: 400;
-  /* Etwas grösser als die Umgebung, sonst wirkt Permanent Marker daneben
-     zu klein — die Schrift hat eine niedrigere x-Höhe als Bricolage. */
-  font-size: 1.06em;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: theme('colors.gruen');
-  -webkit-text-stroke: 0.012em currentColor;
-  paint-order: stroke fill;
-  padding-block: 0.14em;
-  padding-inline: 0.1em;
-  display: inline-block;
-}
-
-/* Die Schräglage sitzt bewusst auf einem eigenen Element: inline-block und
-   Rotation zusammen auf einem Knoten beissen sich mit dem Zeilenumbruch. */
-.painted-tilt {
-  display: inline-block;
-  transform: rotate(-1.6deg);
-}
-
-/* Auf schmalen Spalten wird die inline-block-Box auf die verfügbare Breite
-   gestaucht: der Akzent bricht dann INNERHALB der gedrehten Box um und das
-   seitliche Padding schiebt ihn über den Rand — horizontales Scrollen.
-   Dort fliesst er stattdessen normal mit; die Schräglage ist in einer
-   schmalen Spalte ohnehin mehr Störung als Akzent. */
-@media (max-width: 640px) {
-  .painted-tilt {
-    display: inline;
-    transform: none;
-  }
-  .painted-word {
-    display: inline;
-    padding-inline: 0.04em;
-  }
-}
-
-/* Gestrichelte Verbindung im Ablauf: markiert einen Schritt, der nicht zum
-   Auftrag gehört. Als Farbverlauf statt `border-dashed`, weil eine 1px
-   schmale Spalte sonst je nach Browser gar keinen Strich zeichnet. */
-.ablauf-gestrichelt {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    currentColor 0 5px,
-    transparent 5px 10px
-  );
-}
-
-/* Ausklappbare Frage-Antwort-Blöcke (FAQ).
+   Ausklappbare Frage-Antwort-Blöcke (components/ui/FaqListe.tsx)
 
    Bewusst natives <details>/<summary> statt einer React-Komponente: Die
    Seite bleibt eine Server-Komponente, die Tastaturbedienung kommt vom
@@ -626,7 +180,8 @@ html.lenis body {
    Antworten, die erst per JavaScript entstehen, zählen für Google nicht.
 
    Die Höhe eines <details> lässt sich nicht animieren; darum bewegt sich
-   nur das Zeichen rechts, und die Antwort blendet beim Öffnen kurz ein. */
+   nur das Zeichen rechts, und die Antwort blendet beim Öffnen kurz ein.
+   --------------------------------------------------------------- */
 .faq-item {
   border-bottom: 1px solid theme('colors.leinen');
 }
@@ -716,468 +271,127 @@ html.lenis body {
   }
 }
 
-/* Eyebrow-Labels — ersetzt das zuvor uneinheitliche
-   `text-xs font-semibold uppercase tracking-[0.16em…0.24em]`. */
-.label-mono {
-  font-family: theme('fontFamily.mono');
-  font-weight: 500;
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-}
-
-/* Ohne Bewegung: alles sofort im Endzustand, kein Tippen. */
-@media (prefers-reduced-motion: reduce) {
-  .ty-char {
-    animation: none;
-  }
-  .ty-char::after {
-    content: none;
-  }
-}
-
 /* ---------------------------------------------------------------
-   Hero-Fensterstapel (components/ui/WindowStack.tsx)
+   Fliesstext (Fliesstext in components/bausteine/TextAbschnitt.tsx)
 
-   Terminal-Bildsprache durchgehend: Monospace, Haarlinien, keine
-   gefüllten Flächen. Die Rotation steckt in --rot statt direkt in
-   `transform`, damit der Schwebe-Keyframe sie nicht überschreibt.
+   Einmal gestaltet, überall gleich: Blogartikel, Standortseiten,
+   Leistungsseiten, Rechtliches. Wer Text in `.fliesstext` steckt,
+   bekommt Absätze, Zwischentitel, Listen, Zitate und Links in
+   derselben Gestaltung, ohne Klassen am einzelnen Element.
    --------------------------------------------------------------- */
-.win-stack {
-  display: flex;
-  flex-direction: column;
-  font-family: theme('fontFamily.mono');
-}
-
-.win {
-  position: relative;
-  width: 88%;
-  border: 1px solid theme('colors.wald / 12%');
-  border-radius: 0.55rem;
-  background-color: theme('colors.sand');
-  box-shadow: 0 20px 44px -26px theme('colors.wald / 45%');
-  overflow: hidden;
-  transform: rotate(var(--rot, 0deg));
-  animation: win-float 8s ease-in-out infinite;
-  animation-delay: var(--float-delay, 0s);
-}
-
-.win + .win {
-  margin-top: -0.8rem;
-}
-
-.win-1 { --rot: -3deg;   --float-delay: 0s;    margin-left: 12%; z-index: 1 }
-.win-2 { --rot: 1.5deg;  --float-delay: -2.6s; margin-left: 4%;  z-index: 2 }
-.win-3 { --rot: -1deg;   --float-delay: -5.2s; margin-left: 0;   z-index: 3 }
-
-@keyframes win-float {
-  0%, 100% { transform: translateY(0)    rotate(var(--rot, 0deg)) }
-  50%      { transform: translateY(-8px) rotate(var(--rot, 0deg)) }
-}
-
-/* Titelleiste */
-.win-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.5rem 0.7rem;
-  border-bottom: 1px solid theme('colors.wald / 10%');
-  background-color: theme('colors.leinen / 40%');
-}
-
-.win-dot { width: 6px; height: 6px; border-radius: 999px; flex: none }
-.win-dot-1 { background-color: theme('colors.leinen') }
-.win-dot-2 { background-color: theme('colors.salbei') }
-.win-dot-3 { background-color: theme('colors.gruen / 60%') }
-
-.win-title {
-  margin-left: 0.45rem;
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  color: theme('colors.erde / 80%');
-}
-
-.win-body {
-  padding: 0.7rem 0.8rem;
-  font-size: clamp(9px, 0.78vw, 11px);
-  line-height: 1.75;
+/* Schrift wächst auf grossen Bildschirmen mit: 18px auf dem Laptop,
+   rund 23px auf 2560px Breite. Die Zeilenlänge hängt in em an der Schrift,
+   bleibt also bei etwa 75 Zeichen. */
+.fliesstext {
+  max-width: 40em;
   color: theme('colors.erde');
+  font-size: clamp(1.125rem, 0.45vw + 0.75rem, 1.5rem);
+  line-height: 1.75;
 }
 
-/* Die beiden hinteren Fenster bekommen Fussraum: die Überlappung verdeckt
-   dann Leerraum statt Textzeilen. Nötig sind mehr als die -0.8rem Rand,
-   weil eine gedrehte Box eine höhere Bounding-Box hat als ihr Inhalt. */
-.win-1 .win-body,
-.win-2 .win-body {
-  padding-bottom: 3rem;
+.fliesstext > * + * {
+  margin-top: 1.25em;
 }
 
-.win-body .ind-1 { padding-left: 1.2ch }
-.win-body .ind-2 { padding-left: 2.4ch }
-.win-body .ind-3 { padding-left: 3.6ch }
-
-/* Terminal- und Syntaxfarben — bewusst nur aus der Palette.
-   Deckkraft bei erde auf 80% statt vorher 45/55%: darunter reisst der
-   Kontrast zum hellen Fenster-Hintergrund unter 4.5:1 (WCAG AA). */
-.c-prompt { color: theme('colors.gruen'); font-weight: 500 }
-.c-ok     { color: theme('colors.gruen') }
-.c-dim    { color: theme('colors.erde / 80%') }
-.c-key    { color: theme('colors.gruen') }
-.c-fn     { color: theme('colors.wald'); font-weight: 500 }
-.c-tag    { color: theme('colors.erde / 80%') }
-.c-attr   { color: theme('colors.wald') }
-.c-str    { color: theme('colors.gruen / 85%') }
-
-.win-caret {
-  display: inline-block;
-  width: 0.5em;
-  height: 1em;
-  margin-left: 0.35em;
-  vertical-align: -0.15em;
-  background-color: theme('colors.gruen');
-  animation: win-blink 1.1s steps(1) infinite;
-}
-
-@keyframes win-blink {
-  0%, 50%   { opacity: 1 }
-  50.01%, 100% { opacity: 0 }
-}
-
-/* Drahtgerüst — ausschliesslich Umrisse, damit es Skizze bleibt
-   und nicht mit dem echten Inhalt daneben konkurriert. */
-.wf { display: flex; flex-direction: column; gap: 0.5rem }
-
-.wf-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid theme('colors.wald / 10%');
-}
-
-.wf-spacer { flex: 1 }
-.wf-logo { width: 2.2em; height: 0.55em; border-radius: 2px; background-color: theme('colors.wald / 30%') }
-.wf-link { width: 1.4em; height: 0.4em; border-radius: 2px; background-color: theme('colors.erde / 22%') }
-.wf-btn  { width: 2.4em; height: 0.9em; border-radius: 3px; background-color: theme('colors.gruen / 30%') }
-.wf-btn-ghost { background-color: transparent; border: 1px solid theme('colors.wald / 22%') }
-
-.wf-main { display: flex; flex-direction: column; gap: 0.32em; padding: 0.3rem 0 }
-.wf-line { height: 0.5em; border-radius: 2px; background-color: theme('colors.wald / 22%') }
-.wf-line-lg { width: 92% }
-.wf-line-sm { width: 58%; background-color: theme('colors.erde / 16%') }
-
-.wf-actions { display: flex; gap: 0.4rem; margin-top: 0.35rem }
-
-.wf-cards { display: flex; gap: 0.4rem; margin-top: 0.15rem }
-.wf-card {
-  flex: 1;
-  height: 2.1em;
-  border-radius: 3px;
-  border: 1px solid theme('colors.wald / 14%');
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .win { animation: none }
-  .win-caret { animation: none }
-}
-
-
-/* ---------------------------------------------------------------
-   Leistungen: Liste mit isometrischem Plattenstapel
-   (components/sections/LeistungenStapel.tsx)
-
-   Der Stapel ist reines CSS-3D: eine Bühne mit Perspektive, darin ein
-   um X und Z gedrehter Rahmen (preserve-3d), die Platten liegen darin
-   per translateZ übereinander und per translateX leicht versetzt wie
-   Treppenstufen. Beschriftung liegt auf der Platte und wird mitgedreht.
-   --------------------------------------------------------------- */
-.ls-buehne {
-  position: relative;
-  height: 34rem;
-  perspective: 1300px;
-  pointer-events: none;
-}
-
-@media (max-width: 1023px) {
-  .ls-buehne {
-    height: 26rem;
-  }
-}
-
-.ls-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 32rem;
-  height: 32rem;
-  transform: translate(-46%, -52%);
-  fill: none;
-  stroke: theme('colors.wald');
-  stroke-opacity: 0.14;
-  stroke-width: 1;
-  stroke-dasharray: 3 6;
-}
-
-.ls-stapel {
-  position: absolute;
-  left: 56%;
-  top: 42%;
-  width: 24rem;
-  height: 14.5rem;
-  transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-38deg);
-  transform-style: preserve-3d;
-}
-
-.ls-platte {
-  position: absolute;
-  inset: 0;
-  border-radius: 0.25rem;
-  border: 1px solid rgba(26, 38, 22, 0.14);
-  background: linear-gradient(135deg, #FFFFFF, #F1EEE7 60%, #FAF8F4);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.6) inset,
-    0 14px 30px -18px rgba(26, 38, 22, 0.35);
-  /* Auszug der aktiven Platte wie eine Schublade: --raus schiebt sie in
-     der Plattenebene nach vorne (zum Betrachter) aus dem Stapel, --hoch
-     nur ein Hauch, damit sie nicht in der Nachbarplatte flimmert. */
-  --hoch: 0rem;
-  --raus: 0rem;
-  transform:
-    translate(calc(var(--i) * 1.5rem), var(--raus))
-    translateZ(calc(var(--i) * -4.2rem + var(--hoch)));
-  transform-style: preserve-3d;
-  transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.35s ease,
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
-}
-
-/* Dicke der Platte: dunkle Unterseite knapp dahinter. */
-.ls-platte::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #CFC9BE;
-  transform: translateZ(-0.55rem);
-}
-
-.ls-platte-aktiv {
-  --hoch: 1rem;
-  --raus: 4.5rem;
-  border-color: rgba(26, 38, 22, 0.2);
-  /* Deckend, sattes Markengrün; Schatten statt Leuchten. */
-  background: linear-gradient(135deg, #2E7D4F, #276942 55%, #2E7D4F);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.15) inset,
-    0 34px 60px -20px rgba(26, 38, 22, 0.55);
-}
-
-.ls-platte-nr {
-  position: absolute;
-  left: 1rem;
-  top: 0.9rem;
-  font-family: theme('fontFamily.mono');
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  color: theme('colors.erde / 70%');
-}
-
-.ls-platte-icon {
-  position: absolute;
-  left: 1rem;
-  bottom: 0.9rem;
-  color: theme('colors.gruen');
-}
-
-.ls-platte-icon svg {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-.ls-platte-aktiv .ls-platte-icon,
-.ls-platte-aktiv .ls-platte-nr,
-.ls-platte-aktiv .ls-platte-name {
-  color: theme('colors.white');
-}
-
-.ls-platte-name {
-  position: absolute;
-  right: 1.1rem;
-  bottom: 0.9rem;
+/* Erster Absatz als Einstieg: grösser und dunkler */
+.fliesstext.mit-einstieg > p:first-child {
   font-family: theme('fontFamily.display');
-  font-weight: 700;
-  font-size: 1.35rem;
-  color: theme('colors.wald');
-}
-
-.ls-liste li + li {
-  border-top: 1px solid theme('colors.leinen');
-}
-
-.ls-zeile {
-  display: grid;
-  grid-template-columns: 3.75rem 4rem 1fr 3.5rem;
-  align-items: center;
-  gap: 1.4rem;
-  padding: 1.35rem 1.4rem;
-  margin: 0.2rem 0;
-  border-radius: 1.1rem;
-  border: 1px solid transparent;
-  color: theme('colors.wald');
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.ls-zeile:focus-visible {
-  outline: 2px solid theme('colors.gruen');
-  outline-offset: 2px;
-}
-
-.ls-zeile-aktiv {
-  border-color: rgba(46, 125, 79, 0.45);
-  background-color: rgba(214, 237, 224, 0.28);
-  box-shadow: 0 24px 50px -36px rgba(26, 38, 22, 0.3);
-}
-
-.ls-nr {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: theme('fontFamily.mono');
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  color: theme('colors.erde / 65%');
-}
-
-.ls-nr-linie {
-  width: 1.4rem;
-  height: 1px;
-  background-color: theme('colors.wald / 25%');
-}
-
-.ls-kachel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 4rem;
-  height: 4rem;
-  border-radius: 1rem;
-  border: 1px solid theme('colors.leinen');
-  background-color: theme('colors.white');
-  color: theme('colors.gruen');
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-}
-
-.ls-zeile-aktiv .ls-kachel {
-  border-color: rgba(46, 125, 79, 0.35);
-  background-color: theme('colors.gruen');
-  color: theme('colors.white');
-}
-
-.ls-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.ls-titel {
-  font-family: theme('fontFamily.display');
-  font-weight: 700;
-  font-size: 1.5rem;
+  font-size: 1.45em;
+  line-height: 1.4;
   letter-spacing: -0.015em;
   color: theme('colors.wald');
 }
 
-.ls-kurz {
-  font-size: 1rem;
-  line-height: 1.5;
-  color: theme('colors.erde');
-  max-width: 26rem;
-}
-
-.ls-pfeil {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 999px;
-  border: 1px solid theme('colors.wald / 25%');
+.fliesstext h2,
+.fliesstext h3 {
+  margin-top: 2.2em;
+  font-family: theme('fontFamily.display');
+  font-weight: 700;
   color: theme('colors.wald');
-  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  text-wrap: balance;
 }
 
-.ls-zeile-aktiv .ls-pfeil {
-  border-color: theme('colors.gruen');
-  background-color: theme('colors.gruen');
-  color: theme('colors.white');
+.fliesstext h2 {
+  font-size: 1.9em;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
-@media (max-width: 640px) {
-  .ls-zeile {
-    grid-template-columns: 3rem 1fr 2.75rem;
-    padding: 1.1rem 0.9rem;
-    gap: 0.9rem;
-  }
-  .ls-nr {
-    display: none;
-  }
-  .ls-kachel {
-    width: 3rem;
-    height: 3rem;
-  }
-  .ls-pfeil {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
+.fliesstext h3 {
+  font-size: 1.4em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
-/* Auf niedrigen Viewports (Laptop) eine Stufe kompakter. */
-@media (min-width: 1024px) and (max-height: 900px) {
-  .ls-liste {
-    margin-top: 1.25rem;
-  }
-  .ls-zeile {
-    padding: 0.7rem 1rem;
-    gap: 1rem;
-    grid-template-columns: 3rem 3rem 1fr 2.75rem;
-  }
-  .ls-kachel {
-    width: 3rem;
-    height: 3rem;
-  }
-  .ls-kachel svg {
-    width: 20px;
-    height: 20px;
-  }
-  .ls-titel {
-    font-size: 1.05rem;
-  }
-  .ls-kurz {
-    font-size: 0.82rem;
-    line-height: 1.4;
-  }
-  .ls-pfeil {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-  .ls-buehne {
-    height: 24rem;
-    margin-top: 1.5rem;
-  }
-  .ls-stapel {
-    width: 15rem;
-    height: 9.25rem;
-  }
+.fliesstext h2 + *,
+.fliesstext h3 + * {
+  margin-top: 0.7em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ls-platte,
-  .ls-zeile,
-  .ls-kachel,
-  .ls-pfeil {
-    transition: none;
-  }
+.fliesstext ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 0;
+  list-style: none;
+}
+
+.fliesstext ul > li {
+  position: relative;
+  padding-left: 1.75em;
+}
+
+.fliesstext ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0.2em;
+  top: 0.62em;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 9999px;
+  background: theme('colors.gruen');
+}
+
+.fliesstext blockquote {
+  margin-top: 2em;
+  margin-bottom: 0.8em;
+  border-left: 3px solid theme('colors.gruen');
+  padding: 0.2em 0 0.2em 1.2em;
+  font-family: theme('fontFamily.display');
+  font-weight: 700;
+  font-size: 1.9em;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: theme('colors.wald');
+  text-wrap: balance;
+}
+
+.fliesstext a {
+  color: theme('colors.gruen');
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.fliesstext a:hover {
+  color: theme('colors.wald');
+}
+
+.fliesstext strong {
+  font-weight: 500;
+  color: theme('colors.wald');
+}
+
+/* Lesespalte der Blogartikel: zentriert und etwas breiter als
+   `.fliesstext` allein. Breite in em, damit sie mit der Schrift wächst. */
+.artikel-spalte {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 46em;
+  font-size: clamp(1.125rem, 0.45vw + 0.75rem, 1.5rem);
+}
+
+.artikel-spalte .fliesstext {
+  max-width: none;
+  font-size: 1em;
 }

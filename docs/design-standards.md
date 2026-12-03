@@ -34,14 +34,15 @@ Hex-Werte direkt im Markup.
 
 ## 2. Typografie
 
-Vier Schriften für vier Rollen, geladen via `next/font/google` in `app/layout.tsx`.
+Drei Schriften für drei Rollen, lokal eingebunden via `next/font/local` in
+`app/layout.tsx` (Dateien in `app/fonts/`, nicht über Google Fonts: daran
+brach der Build ab).
 
 | Rolle | Font | Gewicht | Tailwind |
 |-------|------|---------|----------|
-| Display / Headlines | Bricolage Grotesque | 700 | `font-display font-bold` |
+| Display / Headlines | Inter Tight | 700 | `font-display font-bold` |
 | Fliesstext / UI | Inter | 400 / 500 | `font-sans` (Default) |
 | Labels / Eyebrows | JetBrains Mono | 500 | `.label-mono` |
-| Marker-Akzent | Permanent Marker | 400 | `.painted-word` |
 
 **Es gibt genau drei Gewichte:** 400 Fliesstext, 500 Labels und Buttons,
 700 Überschriften. Kein `font-semibold`, kein 800.
@@ -99,7 +100,7 @@ nachrückt.
 
 ## 4. Layout & Spacing
 
-- **Content-Breite:** `max-w-6xl mx-auto` für Sektionen; `max-w-3xl` / `max-w-xl`
+- **Content-Breite:** `max-w-seite mx-auto` (1280px, Token in `tailwind.config.ts`) für Sektionen, Seitenrand `px-6 lg:px-12`; `max-w-3xl` / `max-w-xl`
   für zentrierte Textblöcke (Hero).
 - **Seitenrand:** `px-6` durchgehend.
 - **Sektions-Padding:** `py-28` (vertikal grosszügig), Hero `min-h-screen`.
@@ -132,26 +133,24 @@ nachrückt.
 
 ---
 
-## 7. Animation (Framer Motion)
+## 7. Animation
 
-Gemeinsame Varianten in `lib/motion.ts` – wiederverwenden, nicht neu erfinden.
+Zwei Wege, je nach Ort. Nicht neu erfinden.
 
-| Variante | Zweck |
-|----------|-------|
-| `fadeInUp` | Standard-Einblendung von unten (`y: 24 → 0`, 0.5s easeOut) |
-| `staggerContainer` | Kinder gestaffelt (`staggerChildren: 0.12`) |
-| `dropIn` | 3D-Einfall von oben (Spring); Elternteil braucht `perspective` |
+| Wo | Wie |
+|----|-----|
+| Seitenköpfe (oben, sofort sichtbar) | CSS-Klasse `.hero-in` mit `style={heroReveal(0.06)}` aus `lib/motion.ts`. Läuft ab dem ersten Paint, ohne auf JavaScript zu warten. |
+| Fotos im Seitenkopf | `.hero-zoom`: zoomt beim Laden langsam heraus. |
+| Alles weiter unten | `<Einblenden verzoegerung={0.08}>` aus `components/bausteine/Einblenden.tsx`. Blendet einmalig ein, sobald es ins Bild scrollt. |
+| Kontaktformular | `fadeInUp` aus `lib/motion.ts` (framer-motion). |
 
-**Muster pro Sektion:**
-```tsx
-const ref = useRef(null)
-const isInView = useInView(ref, { once: true, margin: '-80px' })
-// motion.div initial="hidden" animate={isInView ? 'visible' : 'hidden'} variants={staggerContainer}
-```
-- Scroll-Reveal einmalig (`once: true`), triggert 80px vor Eintritt.
-- Übergänge kurz und ruhig (0.2–0.5s). Keine dauerhaft laufenden Animationen
-  ausser dezentem Logo-/Ring-Detail.
-- Smooth-Scrolling läuft global über Lenis (`components/SmoothScroll.tsx`).
+- Übergänge kurz und ruhig. Keine dauerhaft laufenden Animationen ausser der
+  atmenden Dekoration auf dunklen Flächen (`NachtDeko`).
+- Bei `prefers-reduced-motion` steht alles sofort da, das ist in allen drei
+  Wegen schon eingebaut.
+- Pfeile in Buttons bewegen sich per `<ArrowIcon bewegt />`, das Elternelement
+  braucht die Klasse `group`.
+- Smooth-Scrolling läuft global über Lenis (`components/layout/SmoothScroll.tsx`).
 
 ---
 

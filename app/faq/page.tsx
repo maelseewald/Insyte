@@ -1,12 +1,17 @@
 import type { Metadata } from 'next'
-import NachtDeko from '@/components/ui/NachtDeko'
 import Link from 'next/link'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { faqGruppen, alleFragen } from '@/lib/faq'
 import FaqListe from '@/components/ui/FaqListe'
 import { leistungen } from '@/lib/leistungen'
-import { url, SITE_URL } from '@/lib/site'
+import { url } from '@/lib/site'
+import Abschluss from '@/components/bausteine/Abschluss'
+import SeitenKopf from '@/components/bausteine/SeitenKopf'
+import ArrowIcon from '@/components/ui/ArrowIcon'
+import { brotkrumenSchema, faqSchema } from '@/lib/schema'
+import JsonLd from '@/components/ui/JsonLd'
+import AbschnittTitel from '@/components/bausteine/AbschnittTitel'
 
 export const metadata: Metadata = {
   title: 'Häufige Fragen zu Website, Preisen und Ablauf | Insyte',
@@ -25,103 +30,72 @@ export const metadata: Metadata = {
 }
 
 export default function FaqPage() {
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Start', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Häufige Fragen', item: url('/faq') },
-    ],
-  }
+  const breadcrumbSchema = brotkrumenSchema([
+    { name: 'Häufige Fragen', pfad: '/faq' },
+  ])
 
   /* Alle acht Fragen in einem Schema. Sie stehen sichtbar auf der Seite –
      ausgezeichnete Antworten, die der Besucher nicht sieht, wertet Google
      als Richtlinienverstoss. */
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: alleFragen().map((f) => ({
-      '@type': 'Question',
-      name: f.frage,
-      acceptedAnswer: { '@type': 'Answer', text: f.antwort },
-    })),
-  }
+  const fragenSchema = faqSchema(alleFragen())
 
   return (
     <>
       <Navbar />
-      {[breadcrumbSchema, faqSchema].map((schema, i) => (
-        <script
-          key={i}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ))}
+      <JsonLd daten={[breadcrumbSchema, fragenSchema]} />
 
       <main>
-        <section className="bg-sand pt-28 pb-14 md:pt-40 md:pb-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <p className="label-mono text-gruen mb-5">Häufige Fragen</p>
-            <h1 className="font-display font-bold text-h1 text-wald text-balance mb-7">
-              Was uns am häufigsten gefragt wird
-            </h1>
-            <p className="text-erde text-lg leading-relaxed max-w-2xl">
-              Preis, Dauer, Ablauf: die Fragen, die in fast jedem Erstgespräch
-              kommen, hier schon einmal beantwortet. Wenn deine nicht dabei
-              ist, schreib uns einfach.
-            </p>
-          </div>
-        </section>
+        <SeitenKopf
+          eyebrow="Häufige Fragen"
+          titel="Was uns am häufigsten gefragt wird"
+          bild="/startseite/workshop-tafel.jpg"
+        />
 
-        {faqGruppen.map((gruppe) => (
-          <section
-            key={gruppe.titel}
-            className="bg-sand border-t border-leinen py-14 md:py-16 px-6"
-          >
-            <div className="mx-auto max-w-3xl">
-              <h2 className="font-display font-bold text-h2 text-wald mb-9">
-                {gruppe.titel}
-              </h2>
-              <FaqListe
-                fragen={gruppe.fragen}
-                ersteOffen={gruppe === faqGruppen[0]}
-              />
-            </div>
-          </section>
-        ))}
+        {/* Je Gruppe: Titel links und beim Scrollen stehend, Fragen rechts.
+            Dasselbe Raster wie die übrigen Seiten. */}
+        <div className="bg-sand px-6 py-16 md:py-24">
+          {faqGruppen.map((gruppe, i) => (
+            <section
+              key={gruppe.titel}
+              className={`mx-auto grid max-w-seite gap-8 py-12 md:py-16 lg:grid-cols-12 lg:gap-16 ${
+                i > 0 ? 'border-t border-leinen' : ''
+              }`}
+            >
+              <div className="lg:col-span-4">
+                <div className="lg:sticky lg:top-28">
+                  <AbschnittTitel eyebrow={String(i + 1).padStart(2, '0')}>
+                    {gruppe.titel}
+                  </AbschnittTitel>
+                </div>
+              </div>
+              <div className="lg:col-span-8">
+                <FaqListe fragen={gruppe.fragen} ersteOffen={i === 0} />
+              </div>
+            </section>
+          ))}
+        </div>
 
         {/* Weiter in die Tiefe: jede Leistungsseite hat eigene Fragen */}
-        <section className="bg-sand border-t border-leinen py-14 px-6">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-display font-bold text-h3 text-wald mb-3">
-              Fragen zu einer bestimmten Leistung
-            </h2>
-            <p className="text-erde text-base leading-relaxed mb-7 max-w-xl">
-              Auf jeder Leistungsseite stehen unten die Fragen, die genau dazu
-              gestellt werden.
-            </p>
-            <ul className="flex flex-col gap-3 list-none p-0 m-0">
+        <section className="bg-white px-6 py-24 md:py-32">
+          <div className="mx-auto grid max-w-seite gap-10 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <AbschnittTitel eyebrow="Leistungen">
+                Fragen zu einer bestimmten Leistung
+              </AbschnittTitel>
+              <p className="mt-6 max-w-md text-erde text-lg leading-relaxed">
+                Auf jeder Leistungsseite stehen unten die Fragen, die genau dazu
+                gestellt werden.
+              </p>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-8 lg:self-end">
               {leistungen.map((leistung) => (
                 <li key={leistung.slug}>
                   <Link
                     href={`/leistungen/${leistung.slug}`}
-                    className="group inline-flex items-center gap-2 text-erde hover:text-gruen transition-colors"
+                    className="group flex items-center justify-between rounded-2xl border border-leinen bg-sand px-6 py-5 font-display font-bold text-h4 text-wald transition-colors hover:border-wald/30 hover:text-gruen focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen"
                   >
-                    <span className="font-medium">{leistung.name}</span>
-                    <svg
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      className="text-gruen transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none"
-                    >
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
+                    {leistung.name}
+                    <ArrowIcon bewegt />
                   </Link>
                 </li>
               ))}
@@ -129,21 +103,12 @@ export default function FaqPage() {
           </div>
         </section>
 
-        <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
-          <NachtDeko />
-          <div className="relative mx-auto max-w-2xl text-center">
-            <h2 className="font-display font-bold text-h2 text-white mb-5">
-              Deine Frage war nicht dabei?
-            </h2>
-            <p className="text-sand/70 text-base mb-9">
-              Schreib uns, wir melden uns innerhalb von 24 Stunden. Das
-              Erstgespräch kostet nichts.
-            </p>
-            <Link href="/kontakt" className="btn-primary">
-              Frage stellen
-            </Link>
-          </div>
-        </section>
+        <Abschluss
+          titel="Deine Frage war nicht dabei?"
+          text="Schreib uns, wir melden uns innerhalb von 24 Stunden. Das Erstgespräch kostet nichts."
+          button="Frage stellen"
+          hintergrund="bg-white"
+        />
       </main>
       <Footer />
     </>

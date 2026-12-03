@@ -144,7 +144,7 @@ export default function Kontakt() {
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
         variants={fadeInUp}
-        className="relative mx-auto grid w-full max-w-6xl gap-14 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-20"
+        className="relative mx-auto grid w-full max-w-seite gap-14 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-20"
       >
         {/* Links: Einleitung und direkte Wege */}
         <div>

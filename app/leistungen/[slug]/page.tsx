@@ -1,18 +1,20 @@
 import type { Metadata } from 'next'
-import NachtDeko from '@/components/ui/NachtDeko'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
+import SeitenKopf from '@/components/bausteine/SeitenKopf'
+import TextAbschnitt, { Fliesstext } from '@/components/bausteine/TextAbschnitt'
+import Ablauf from '@/components/bausteine/Ablauf'
+import Abschluss from '@/components/bausteine/Abschluss'
+import LeistungUmfang from '@/components/sections/leistung/LeistungUmfang'
+import WeitereLeistungen from '@/components/sections/leistung/WeitereLeistungen'
+import ArrowIcon from '@/components/ui/ArrowIcon'
 import FaqListe from '@/components/ui/FaqListe'
-import LeistungAblauf from '@/components/sections/LeistungAblauf'
-import {
-  leistungBySlug,
-  leistungSlugs,
-  leistungen,
-  preisText,
-  ctaText,
-} from '@/lib/leistungen'
+import JsonLd from '@/components/ui/JsonLd'
+import { ProblemGrafik } from '@/components/ui/LeistungGrafiken'
+import { leistungBySlug, leistungSlugs, ctaText } from '@/lib/leistungen'
+import { brotkrumenSchema, faqSchema } from '@/lib/schema'
 import { url, SITE_URL } from '@/lib/site'
 
 type Props = { params: { slug: string } }
@@ -47,17 +49,11 @@ export default function LeistungPage({ params }: Props) {
   if (!leistung) notFound()
 
   const pfad = `/leistungen/${leistung.slug}`
-  const andere = leistungen.filter((l) => l.slug !== leistung.slug)
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Start', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Leistungen', item: url('/leistungen') },
-      { '@type': 'ListItem', position: 3, name: leistung.name, item: url(pfad) },
-    ],
-  }
+  const breadcrumbSchema = brotkrumenSchema([
+    { name: 'Leistungen', pfad: '/leistungen' },
+    { name: leistung.name, pfad: pfad },
+  ])
 
   /* `Service` mit Preis und Anbieter. `offers` braucht eine Währung, sonst
      ignoriert Google den Preis – und `priceSpecification` statt `price`,
@@ -90,178 +86,84 @@ export default function LeistungPage({ params }: Props) {
   /* Die Fragen stehen sichtbar auf der Seite – Voraussetzung dafür, dass
      Google sie als FAQ anerkennt. Ausgezeichnete Antworten, die der Besucher
      nicht sieht, gelten als Verstoss gegen die Richtlinien. */
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: leistung.faq.map((f) => ({
-      '@type': 'Question',
-      name: f.frage,
-      acceptedAnswer: { '@type': 'Answer', text: f.antwort },
-    })),
-  }
+  const fragenSchema = faqSchema(leistung.faq)
 
   return (
     <>
       <Navbar />
-      {[breadcrumbSchema, serviceSchema, faqSchema].map((schema, i) => (
-        <script
-          key={i}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ))}
+      <JsonLd daten={[breadcrumbSchema, serviceSchema, fragenSchema]} />
 
       <main>
-        {/* Kopf */}
-        <section className="bg-sand pt-28 pb-14 md:pt-40 md:pb-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <nav aria-label="Brotkrumen" className="label-mono text-erde/50 mb-6">
-              <Link href="/leistungen" className="hover:text-gruen transition-colors">
+        <SeitenKopf
+          bild={leistung.bild}
+          eyebrow={
+            <nav aria-label="Brotkrumen">
+              <Link href="/leistungen" className="transition-colors hover:text-white">
                 Leistungen
               </Link>
-              <span className="mx-2">/</span>
-              <span className="text-gruen">{leistung.name}</span>
+              <span className="mx-2 text-salbei/60">/</span>
+              <span className="text-white">{leistung.name}</span>
             </nav>
+          }
+          titel={leistung.h1}
+          lead={leistung.lead}
+        >
+          <Link href="/kontakt" className="group hero-btn-primary">
+            {ctaText(leistung)}
+            <ArrowIcon bewegt />
+          </Link>
+          <Link href="#ablauf" className="hero-btn-secondary backdrop-blur-sm">
+            So läuft es ab
+          </Link>
+        </SeitenKopf>
 
-            <h1 className="font-display font-bold text-h1 text-wald text-balance mb-7">
-              {leistung.h1}
-            </h1>
-
-            <p className="text-erde text-lg leading-relaxed mb-9 max-w-2xl">
-              {leistung.lead}
-            </p>
-
-            <p className="font-display font-bold text-h3 text-wald">
-              {preisText(leistung)}
-            </p>
-          </div>
-        </section>
-
-        {/* Ausgangslage */}
-        <section className="bg-sand border-t border-leinen py-14 md:py-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-display font-bold text-h2 text-wald mb-7">
-              Worum es geht
-            </h2>
-            <div className="flex flex-col gap-5">
-              {leistung.problem.map((absatz, i) => (
-                <p key={i} className="text-erde text-base leading-relaxed">
-                  {absatz}
-                </p>
-              ))}
+        {/* Ausgangslage. Die Skizze steht links unter dem Titel. */}
+        <TextAbschnitt
+          eyebrow="Ausgangslage"
+          titel="Worum es geht"
+          hintergrund="bg-white"
+          trennlinie={false}
+          seite={
+            <div className="hidden max-w-sm lg:block">
+              <ProblemGrafik slug={leistung.slug} />
             </div>
-          </div>
-        </section>
+          }
+        >
+          <Fliesstext einstieg>
+            {leistung.problem.map((absatz, i) => (
+              <p key={i}>{absatz}</p>
+            ))}
+          </Fliesstext>
+        </TextAbschnitt>
 
-        {/* Vorgehen – nummeriert, weil es tatsächlich eine Reihenfolge ist */}
-        <section className="bg-sand border-t border-leinen py-14 md:py-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-display font-bold text-h2 text-wald mb-9">
-              So läuft es ab
-            </h2>
-            <LeistungAblauf schritte={leistung.vorgehen} />
-          </div>
-        </section>
+        {/* Vorgehen im selben Aufbau wie auf der Startseite. */}
+        <Ablauf titel="So läuft es ab" schritte={leistung.vorgehen} hintergrund="bg-sand" />
 
-        {/* Umfang und Preis */}
-        <section className="bg-sand border-t border-leinen py-14 md:py-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-display font-bold text-h2 text-wald mb-7">
-              Was enthalten ist
-            </h2>
-            <ul className="flex flex-col gap-3 list-none p-0 m-0 mb-10">
-              {leistung.enthalten.map((punkt) => (
-                <li key={punkt} className="flex gap-3 text-erde text-base leading-relaxed">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#2E7D4F"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    className="mt-1.5 shrink-0"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  {punkt}
-                </li>
-              ))}
-            </ul>
+        <LeistungUmfang leistung={leistung} />
 
-            {/* Kein Kasten: Der Abschnitt endet, wo der Text endet, und der
-                Button steht einfach darunter. Eine eingefärbte Fläche würde
-                hier nur eine Trennung behaupten, die es inhaltlich nicht
-                gibt. Der Preis steht im Button, nicht nochmal daneben. */}
-            <p className="text-erde text-base leading-relaxed max-w-xl">
-              {leistung.preisHinweis}
-            </p>
+        {/* FAQ: sichtbar, passend zum FAQPage-Schema oben. */}
+        <TextAbschnitt
+          eyebrow="Fragen"
+          titel="Häufige Fragen"
+          trennlinie={false}
+          seite={
+            <Fliesstext>
+              <p>
+                Allgemeine Fragen zu Preis, Dauer und Ablauf stehen auf der{' '}
+                <Link href="/faq">FAQ-Seite</Link>.
+              </p>
+            </Fliesstext>
+          }
+        >
+          <FaqListe fragen={leistung.faq} ersteOffen />
+        </TextAbschnitt>
 
-            <Link href="/kontakt" className="btn-primary mt-9">
-              {ctaText(leistung)}
-            </Link>
-          </div>
-        </section>
+        <WeitereLeistungen ohne={leistung.slug} />
 
-        {/* FAQ – sichtbar, passend zum FAQPage-Schema oben */}
-        <section className="bg-sand border-t border-leinen py-14 md:py-16 px-6">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-display font-bold text-h2 text-wald mb-9">
-              Häufige Fragen
-            </h2>
-            <FaqListe fragen={leistung.faq} ersteOffen />
-
-            <p className="text-erde text-base leading-relaxed mt-8">
-              Allgemeine Fragen zu Preis, Dauer und Ablauf stehen auf der{' '}
-              <Link href="/faq" className="text-gruen hover:underline">
-                FAQ-Seite
-              </Link>
-              .
-            </p>
-          </div>
-        </section>
-
-        {/* Andere Leistungen – interne Verlinkung */}
-        <section className="bg-sand border-t border-leinen py-14 px-6">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="font-display font-bold text-h3 text-wald mb-6">
-              Weitere Leistungen
-            </h2>
-            <ul className="flex flex-col gap-3 list-none p-0 m-0">
-              {andere.map((l) => (
-                <li key={l.slug}>
-                  <Link
-                    href={`/leistungen/${l.slug}`}
-                    className="group flex flex-wrap items-baseline gap-x-3 text-erde hover:text-gruen transition-colors"
-                  >
-                    <span className="font-medium">{l.name}</span>
-                    <span className="label-mono text-erde/50 group-hover:text-gruen/70">
-                      {preisText(l)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="relative overflow-hidden bg-nacht py-16 md:py-24 px-6">
-          <NachtDeko />
-          <div className="relative mx-auto max-w-2xl text-center">
-            <h2 className="font-display font-bold text-h2 text-white mb-5">
-              Passt das zu deinem Vorhaben?
-            </h2>
-            <p className="text-sand/70 text-base mb-9">
-              Schreib uns kurz, worum es geht. Wir melden uns innerhalb von
-              24 Stunden, und das Erstgespräch kostet nichts.
-            </p>
-            <Link href="/kontakt" className="btn-primary">
-              Projekt starten
-            </Link>
-          </div>
-        </section>
+        <Abschluss
+          titel="Passt das zu deinem Vorhaben?"
+          text="Schreib uns kurz, worum es geht. Wir melden uns innerhalb von 24 Stunden, und das Erstgespräch kostet nichts."
+        />
       </main>
       <Footer />
     </>

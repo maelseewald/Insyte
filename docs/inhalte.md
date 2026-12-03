@@ -1,5 +1,9 @@
 # Inhalte für die Insyte-Website
 
+> **Archiviert (Stand Juni 2026).** Diese Checkliste stammt aus der Anfangsphase.
+> Komponenten, Pfade und Texte darin sind veraltet. Wo Inhalte heute stehen,
+> beschreibt `CLAUDE.md` im Projektordner.
+
 Checkliste aller Texte. Pro Eintrag: **Ort**, **Zweck**, **Aktuell** (Platzhalter)
 und **Empfehlung**. Datei: gemeint ist, wo der Text im Code steht.
 

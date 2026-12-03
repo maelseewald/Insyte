@@ -24,19 +24,23 @@ const config: Config = {
         white:  '#FFFFFF',
       },
       fontFamily: {
-        // Display: Bricolage Grotesque (Variable Font, 200–800)
+        // Display: Inter Tight (400, 500, 700)
         display: ['var(--font-display)', 'sans-serif'],
         inter:   ['var(--font-inter)', 'sans-serif'],
         sans:    ['var(--font-inter)', 'sans-serif'],
         // Labels/Eyebrows
         mono:    ['var(--font-mono)', 'ui-monospace', 'monospace'],
-        // Marker-Akzent — fällt auf die Display-Schrift zurück, nicht auf System-Sans
-        marker:  ['var(--font-marker)', 'var(--font-display)', 'sans-serif'],
       },
       // Eine Skala für die ganze Seite. Zeilenhöhe und Laufweite stecken im
       // Token, damit sie nicht an jeder Fundstelle einzeln gesetzt werden —
       // genau daraus waren vorher neun leicht verschiedene clamp()-Varianten
       // für vier Überschriftenebenen entstanden.
+      // Volle Breite: der Inhalt läuft bis 24px vor den Bildschirmrand,
+      // auf derselben Kante wie die Navbar. Fliesstext begrenzt seine
+      // Zeilenlänge selbst (max-w-xl usw.).
+      maxWidth: {
+        seite: 'none',
+      },
       fontSize: {
         xs:   ['0.75rem',  { lineHeight: '1.5' }],
         sm:   ['0.875rem', { lineHeight: '1.6' }],
@@ -50,7 +54,17 @@ const config: Config = {
 
         // Nur für den Homepage-Hero: eine Stufe grösser als das reguläre h1,
         // das sitehweit auf zehn anderen Seiten steht und dort nicht wachsen soll.
-        'h1-hero': ['clamp(36px, 4.4vw, 58px)', { lineHeight: '1.08', letterSpacing: '-0.03em' }],
+        'h1-hero': ['clamp(44px, 8vw, 190px)', { lineHeight: '0.98', letterSpacing: '-0.04em' }],
+
+        // Titel im dunklen Fotokopf der Unterseiten: eine Stufe unter dem
+        // Homepage-Hero, weil die Titel dort oft länger sind.
+        'h1-seite': ['clamp(40px, 6vw, 112px)', { lineHeight: '1', letterSpacing: '-0.035em' }],
+
+        // Titel der Textvorlage (components/bausteine/TextAbschnitt.tsx). Auf dem Laptop wie
+        // h1 bzw. h2, auf grossen Bildschirmen wachsen sie weiter mit,
+        // statt bei 60px bzw. 44px stehen zu bleiben.
+        'h1-text': ['clamp(34px, 2.2vw + 26px, 84px)', { lineHeight: '1.05', letterSpacing: '-0.03em' }],
+        'h2-text': ['clamp(28px, 1.4vw + 22px, 56px)', { lineHeight: '1.1', letterSpacing: '-0.025em' }],
 
         // Sonderfall: die grosse Jahreszahl im Zeitstrahl.
         stat: ['clamp(44px, 7vw, 76px)', { lineHeight: '1', letterSpacing: '-0.03em' }],

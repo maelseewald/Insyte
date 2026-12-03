@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react'
 import { type Variants } from 'framer-motion'
 
+/** Einblenden von unten, für framer-motion (components/sections/Kontakt.tsx). */
 export const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 24 },
   visible: {
@@ -9,10 +11,10 @@ export const fadeInUp: Variants = {
   },
 }
 
-export const staggerContainer: Variants = {
-  hidden: {},
-  visible: {
-    transition: { staggerChildren: 0.06 },
-  },
-}
-
+/**
+ * Verzögerung für `.hero-in` (app/globals.css). Die Einblendung läuft als
+ * CSS-Keyframe ab dem ersten Paint, ohne auf die Hydration zu warten.
+ * Gebrauch: `<h1 className="hero-in" style={heroReveal(0.06)}>`.
+ */
+export const heroReveal = (delay: number) =>
+  ({ '--hero-in-delay': `${delay}s` }) as CSSProperties
