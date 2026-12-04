@@ -77,6 +77,12 @@ Business-Profil aus.
   Schema und Impressum. Muss auch im Google-Business-Profil exakt so stehen.
 - **`lang="de-CH"`**, `og:locale` `de_CH`.
 - **`llms.txt` und `llms-full.txt`** für KI-Suchen.
+- **IndexNow:** Schlüsseldatei `public/e00eb97bfbcf72348416a7fda852df01.txt`,
+  Meldung mit `npm run indexnow` (`scripts/indexnow.mjs`). Meldet alle
+  URLs der Live-Sitemap an Bing, Yandex und Co. Bing speist ChatGPT und
+  Copilot. Google nimmt nicht teil.
+- **Sicherheits-Header** in `next.config.mjs` (nosniff, Referrer-Policy,
+  X-Frame-Options, Permissions-Policy). Bewusst ohne strenge CSP.
 
 ---
 
@@ -199,6 +205,10 @@ lohnt Nachbessern am meisten. Welche Seiten sind nicht indexiert?
 ---
 
 ## Nach dem Deploy prüfen
+
+```bash
+npm run indexnow   # neue und geänderte Seiten an Bing und Co. melden
+```
 
 ```bash
 curl -sI https://insyte.ch/webdesign-zuerich | grep -i "location\|HTTP"
