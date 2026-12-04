@@ -117,10 +117,58 @@ export default function Team() {
         </div>
       </section>
 
-      <TextAbschnitt eyebrow="Mitmachen" titel="Wir wachsen" trennlinie={false}>
+      {/* Hintergrund und Arbeitsweise: wer hinter der Firma steht und wie
+          er arbeitet. Für Besucher und für Google ein Vertrauenssignal.
+          Nur Angaben von Mael, keine Ausbildung (sein Wunsch). */}
+      <TextAbschnitt eyebrow="Hintergrund" titel="Warum es Insyte gibt" trennlinie={false}>
         <Fliesstext einstieg>
           <p>
-            Insyte ist heute ein eingespieltes Ein-Personen-Team und offen
+            Mael hat Freude daran, Neues zu erschaffen: aus einer Idee eine
+            Website oder ein Werkzeug zu machen, das am Ende wirklich jemand
+            benutzt.
+          </p>
+          <p>
+            Insyte ist sein Weg, etwas Eigenes aufzubauen, Schritt für Schritt
+            und mit persönlichem Kontakt zu jedem Kunden. Darum gibt es keine
+            Projektleiter dazwischen: Wer anruft, spricht mit der Person, die
+            auch baut.
+          </p>
+        </Fliesstext>
+      </TextAbschnitt>
+
+      <TextAbschnitt eyebrow="Arbeitsweise" titel="So arbeiten wir">
+        <Fliesstext>
+          <ul>
+            <li>
+              <strong>Faire Preise, auch bei kleinem Budget.</strong> Ein Verein
+              oder ein kleiner Betrieb bekommt dieselbe Sorgfalt wie ein
+              grösserer Auftrag. Websites beginnen bei CHF 1&apos;500, nach dem
+              Erstgespräch gibt es eine Offerte mit Festpreis.
+            </li>
+            <li>
+              <strong>Ein Ansprechpartner.</strong> Vom ersten Gespräch bis zur
+              Wartung nach dem Livegang dieselbe Person.
+            </li>
+            <li>
+              <strong>Persönlich im Kanton Zürich.</strong> Treffen vor Ort sind
+              möglich, wer lieber per Video arbeitet, macht alles per Video.
+            </li>
+            <li>
+              <strong>Schnelle Antwort.</strong> Auf jede Anfrage innerhalb von
+              24 Stunden, das Erstgespräch kostet nichts.
+            </li>
+          </ul>
+          <p>
+            Wie das aussieht, zeigt zum Beispiel die Website des Quartiervereins{' '}
+            <Link href="/projekte/us-avellino-zurigo">US Avellino Zurigo</Link>.
+          </p>
+        </Fliesstext>
+      </TextAbschnitt>
+
+      <TextAbschnitt eyebrow="Mitmachen" titel="Wir wachsen">
+        <Fliesstext einstieg>
+          <p>
+            Insyte ist heute ein Ein-Personen-Betrieb und offen
             für die richtigen Köpfe.
           </p>
         </Fliesstext>

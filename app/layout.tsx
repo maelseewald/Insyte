@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import SmoothScroll from '@/components/layout/SmoothScroll'
 import JsonLd from '@/components/ui/JsonLd'
-import { firmenSchema } from '@/lib/schema'
+import { firmenSchema, websiteSchema } from '@/lib/schema'
 import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
@@ -74,7 +74,7 @@ export default function RootLayout({
       className={`${interTight.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="flex min-h-svh flex-col bg-sand text-erde font-sans antialiased">
-        <JsonLd daten={[firmenSchema()]} />
+        <JsonLd daten={[firmenSchema(), websiteSchema()]} />
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

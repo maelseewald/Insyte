@@ -6,13 +6,13 @@ import Team from '@/components/sections/Team'
 import JsonLd from '@/components/ui/JsonLd'
 
 export const metadata: Metadata = {
-  title: 'Über Insyte, Web-Entwickler in Zürich | Insyte',
+  title: 'Über uns: Mael Seewald, Gründer von Insyte',
   description:
-    'Das Team hinter Insyte: Web und Software aus Zürich. Ein fester Ansprechpartner, kein Callcenter.',
+    'Mael Seewald baut Websites und Software für KMU aus Zürich. Vom Erstgespräch bis zur Wartung derselbe Ansprechpartner, kein Callcenter.',
   alternates: { canonical: url('/team') },
   openGraph: {
-    title: 'Das Team von Insyte',
-    description: 'Das Team hinter Insyte: Web und Software aus Zürich.',
+    title: 'Über Insyte: Mael Seewald',
+    description: 'Mael Seewald baut Websites und Software für KMU aus Zürich.',
     url: url('/team'),
     siteName: 'Insyte',
     locale: 'de_CH',
@@ -45,11 +45,23 @@ const personSchema = {
   ],
 }
 
+/* Weist /team als Profilseite der Person aus und hängt sie an die Website. */
+const profilSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  '@id': `${url('/team')}#profilepage`,
+  url: url('/team'),
+  name: 'Über Insyte: Mael Seewald',
+  inLanguage: 'de-CH',
+  isPartOf: { '@id': `${url()}/#website` },
+  mainEntity: { '@id': PERSON_ID },
+}
+
 export default function TeamPage() {
   return (
     <>
       <Navbar />
-      <JsonLd daten={[personSchema]} />
+      <JsonLd daten={[personSchema, profilSchema]} />
       <main>
         <Team />
       </main>

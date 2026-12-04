@@ -5,6 +5,7 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import {
   artikelBySlug,
+  artikelNachDatum,
   artikelSlugs,
   datumLang,
   lesezeit,
@@ -17,6 +18,7 @@ import ArrowIcon from '@/components/ui/ArrowIcon'
 import { Fliesstext } from '@/components/bausteine/TextAbschnitt'
 import { brotkrumenSchema } from '@/lib/schema'
 import JsonLd from '@/components/ui/JsonLd'
+import AusDemBlog from '@/components/bausteine/AusDemBlog'
 
 type Props = { params: { slug: string } }
 
@@ -164,11 +166,17 @@ export default function BlogArtikel({ params }: Props) {
           </div>
         </article>
 
+        <AusDemBlog
+          artikel={artikelNachDatum.filter((x) => x.slug !== a.slug)}
+          titel="Weitere Artikel"
+          hintergrund="bg-white"
+        />
+
         <Abschluss
           titel={a.abschluss?.titel ?? 'Fragen zu deinem Projekt?'}
           text={a.abschluss?.text ?? 'Schreib uns, und wir schauen gemeinsam, was möglich ist.'}
           button={a.abschluss?.button}
-          hintergrund="bg-sand"
+          hintergrund={artikelNachDatum.length > 1 ? 'bg-white' : 'bg-sand'}
         />
       </main>
       <Footer />

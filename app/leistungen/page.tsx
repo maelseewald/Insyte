@@ -7,12 +7,12 @@ import LeistungenDetail from '@/components/sections/LeistungenDetail'
 export const metadata: Metadata = {
   title: 'Webdesign, Software & Wartung für KMU in Zürich | Insyte',
   description:
-    'Websites, individuelle Softwarelösungen und laufende Wartung für KMUs in der Schweiz. Alles aus einer Hand, mit einem festen Ansprechpartner.',
+    'Websites, individuelle Softwarelösungen und laufende Wartung für KMU in der Schweiz. Alles aus einer Hand, mit einem festen Ansprechpartner.',
   alternates: { canonical: url('/leistungen') },
   openGraph: {
     title: 'Leistungen bei Insyte',
     description:
-      'Websites, individuelle Softwarelösungen und laufende Wartung für KMUs in der Schweiz.',
+      'Websites, individuelle Softwarelösungen und laufende Wartung für KMU in der Schweiz.',
     url: url('/leistungen'),
     siteName: 'Insyte',
     locale: 'de_CH',

@@ -8,6 +8,8 @@ import TextAbschnitt, { Fliesstext } from '@/components/bausteine/TextAbschnitt'
 import ArrowIcon from '@/components/ui/ArrowIcon'
 import { brotkrumenSchema } from '@/lib/schema'
 import JsonLd from '@/components/ui/JsonLd'
+import AusDemBlog from '@/components/bausteine/AusDemBlog'
+import { artikelNachDatum } from '@/lib/blog'
 
 /**
  * Darstellung der Landingpages aus `lib/standorte.ts`.
@@ -124,10 +126,11 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
           </TextAbschnitt>
         )}
 
+        <AusDemBlog artikel={artikelNachDatum} titel="Ratgeber für KMU" hintergrund="bg-white" />
+
         <Abschluss
           titel="Reden wir über dein Vorhaben"
           text="Schreib uns kurz, worum es geht. Wir melden uns innerhalb von 24 Stunden, und das Erstgespräch kostet nichts."
-          hintergrund="bg-sand"
         />
       </main>
       <Footer />

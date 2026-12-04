@@ -37,6 +37,12 @@ export type Artikel = {
   thema: string
   /** Titelbild unter `public/`, für die Karte in der Übersicht. */
   bild: string
+  /**
+   * Leistungsseiten (Slugs aus lib/leistungen.ts), zu denen der Artikel
+   * passt. Dort erscheint er unter «Aus dem Blog» und bekommt so interne
+   * Links. Mindestens eine, sonst hängt der Artikel nur an der Übersicht.
+   */
+  leistungen: string[]
   inhalt: Block[]
   /** Eigener Abschluss-Banner. Ohne Angabe gilt der allgemeine. */
   abschluss?: { titel: string; text: string; button?: string }
@@ -51,6 +57,7 @@ const artikel: Artikel[] = [
     datum: '2026-11-30',
     thema: 'Gastronomie',
     bild: '/startseite/blog-speisekarte.jpg',
+    leistungen: ['webdesign-zuerich', 'seo-zuerich'],
     inhalt: [
       {
         typ: 'absatz',
@@ -198,6 +205,7 @@ const artikel: Artikel[] = [
     datum: '2026-11-26',
     thema: 'Webdesign',
     bild: '/startseite/blog-baukasten.jpg',
+    leistungen: ['webdesign-zuerich', 'webentwicklung'],
     inhalt: [
       {
         typ: 'absatz',
@@ -267,6 +275,7 @@ const artikel: Artikel[] = [
     datum: '2026-11-26',
     thema: 'SEO',
     bild: '/startseite/blog-google-profil.jpg',
+    leistungen: ['seo-zuerich', 'webdesign-zuerich'],
     inhalt: [
       {
         typ: 'absatz',
@@ -320,6 +329,11 @@ const artikel: Artikel[] = [
 export const artikelNachDatum = [...artikel].sort((a, b) =>
   b.datum.localeCompare(a.datum)
 )
+
+/** Artikel zu einer Leistungsseite, neueste zuerst. */
+export function artikelZuLeistung(slug: string): Artikel[] {
+  return artikelNachDatum.filter((a) => a.leistungen.includes(slug))
+}
 
 export function artikelBySlug(slug: string): Artikel | undefined {
   return artikel.find((a) => a.slug === slug)

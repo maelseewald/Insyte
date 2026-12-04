@@ -14,8 +14,10 @@ import FaqListe from '@/components/ui/FaqListe'
 import JsonLd from '@/components/ui/JsonLd'
 import { ProblemGrafik } from '@/components/ui/LeistungGrafiken'
 import { leistungBySlug, leistungSlugs, ctaText } from '@/lib/leistungen'
-import { brotkrumenSchema, faqSchema } from '@/lib/schema'
+import { artikelZuLeistung } from '@/lib/blog'
+import { brotkrumenSchema, faqSchema, preisSpezifikation } from '@/lib/schema'
 import { url, SITE_URL } from '@/lib/site'
+import AusDemBlog from '@/components/bausteine/AusDemBlog'
 
 type Props = { params: { slug: string } }
 
@@ -55,8 +57,7 @@ export default function LeistungPage({ params }: Props) {
     { name: leistung.name, pfad: pfad },
   ])
 
-  /* `Service` mit Preis und Anbieter. `offers` braucht eine Währung, sonst
-     ignoriert Google den Preis – und `priceSpecification` statt `price`,
+  /* `Service` mit Preis und Anbieter. `priceSpecification` statt `price`,
      weil es ein Ab-Preis ist und kein Festbetrag. */
   const serviceSchema = {
     '@context': 'https://schema.org',
@@ -67,19 +68,10 @@ export default function LeistungPage({ params }: Props) {
     serviceType: leistung.name,
     provider: { '@id': `${SITE_URL}/#organization` },
     areaServed: { '@type': 'Country', name: 'Schweiz' },
-    /* Ohne Einstiegspreis kein `offers`: Ein Angebot ohne Betrag ist für
-       Google ein unvollständiges Angebot und wird als Fehler gemeldet. */
-    ...(leistung.preisAb !== null
-      ? {
-          offers: {
-            '@type': 'Offer',
-            priceSpecification: {
-              '@type': 'PriceSpecification',
-              minPrice: leistung.preisAb,
-              priceCurrency: 'CHF',
-            },
-          },
-        }
+    // Ab-Preis, bei Wartung als Monatspreis; ohne Einstiegspreis kein
+    // `offers` (preisSpezifikation in lib/schema.ts).
+    ...(preisSpezifikation(leistung)
+      ? { offers: { '@type': 'Offer', priceSpecification: preisSpezifikation(leistung) } }
       : {}),
   }
 
@@ -160,9 +152,12 @@ export default function LeistungPage({ params }: Props) {
 
         <WeitereLeistungen ohne={leistung.slug} />
 
+        <AusDemBlog artikel={artikelZuLeistung(leistung.slug)} />
+
         <Abschluss
           titel="Passt das zu deinem Vorhaben?"
           text="Schreib uns kurz, worum es geht. Wir melden uns innerhalb von 24 Stunden, und das Erstgespräch kostet nichts."
+          hintergrund={artikelZuLeistung(leistung.slug).length > 0 ? 'bg-sand' : 'bg-white'}
         />
       </main>
       <Footer />

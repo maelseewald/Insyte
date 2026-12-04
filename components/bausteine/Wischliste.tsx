@@ -67,14 +67,14 @@ export default function Wischliste({
 
       <div className="mt-6 flex justify-center gap-1 md:hidden">
         {karten.map((_, i) => (
-          // Trefferfläche 44px hoch, der sichtbare Punkt ist klein.
+          // Trefferfläche mindestens 24x44 px (WCAG 2.2), der sichtbare Punkt ist klein.
           <button
             key={i}
             type="button"
             onClick={() => springe(i)}
             aria-label={`${beschriftung} ${i + 1} von ${karten.length}`}
             aria-current={i === aktiv ? 'true' : undefined}
-            className="flex h-11 items-center px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen"
+            className="flex h-11 min-w-6 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen"
           >
             <span
               className={`block h-2 rounded-full transition-all duration-300 motion-reduce:transition-none ${

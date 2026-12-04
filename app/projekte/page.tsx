@@ -5,14 +5,14 @@ import Footer from '@/components/layout/Footer'
 import ProjekteSeite from '@/components/sections/ProjekteSeite'
 
 export const metadata: Metadata = {
-  title: 'Referenzen: Websites & Software-Projekte | Insyte',
+  title: 'Referenzen: Website-Projekte von Insyte',
   description:
-    'Ausgewählte Web- und Softwareprojekte für KMUs in der Schweiz: Websites, Onlineshops, Buchungssysteme und individuelle Tools.',
+    'Was Insyte bisher umgesetzt hat, zum Beispiel die zweisprachige Vereinswebsite von US Avellino Zurigo aus Zürich-Altstetten.',
   alternates: { canonical: url('/projekte') },
   openGraph: {
     title: 'Projekte von Insyte',
     description:
-      'Ausgewählte Web- und Softwareprojekte für KMUs in der Schweiz.',
+      'Was Insyte bisher umgesetzt hat, zum Beispiel die Vereinswebsite von US Avellino Zurigo.',
     url: url('/projekte'),
     siteName: 'Insyte',
     locale: 'de_CH',

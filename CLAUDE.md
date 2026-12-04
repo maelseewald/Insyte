@@ -29,6 +29,9 @@ components/
     SeitenTitel         Heller Kopf ohne Foto (Blog, Rechtliches)
     AbschnittTitel      Grünes Stichwort + grosse Überschrift
     TextAbschnitt       Titel links (stehend), Inhalt rechts; Fliesstext
+    ArtikelKarte        Karte eines Blogartikels
+    AusDemBlog          Passende Artikel am Seitenende
+    Wischliste          Karten auf dem Handy seitlich wischen, mit Punkten
     Ablauf              Nummerierte Schritte mit Foto
     Abschluss           Dunkles Bildbanner mit Aufforderung, Seitenende
     Einblenden          Einblenden beim Scrollen
@@ -180,7 +183,9 @@ Sitemap und Vorschaubild lesen von dort.
   Bild-Prompt liefern.
 - `inhalt`: Blöcke (`absatz`, `zwischentitel`, `liste`, `zitat`), kein
   Markdown. Links im Text als `{ text, href }`, interne Pfade beginnen mit `/`.
-- Jeder Artikel verlinkt auf mindestens eine passende Leistungsseite.
+- `leistungen`: **Pflicht**, die Slugs der passenden Leistungsseiten. Dort
+  erscheint der Artikel unter «Aus dem Blog» und bekommt so interne Links.
+- Jeder Artikel verlinkt im Text auf mindestens eine passende Leistungsseite.
 - `abschluss` nur, wenn der Artikel eine eigene Aufforderung braucht.
 
 ## Projekte

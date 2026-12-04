@@ -33,7 +33,7 @@ ${standorteListe}
 
 ## Weitere Seiten
 - [Projekte](${url('/projekte')}): Referenzprojekte und bisherige Arbeiten.
-- [Team](${url('/team')}): Wer bei Insyte arbeitet.
+- [Über uns](${url('/team')}): Wer hinter Insyte steht.
 - [FAQ](${url('/faq')}): Häufige Fragen zu Ablauf, Preisen und Vertrag.
 - [Kontakt](${url('/kontakt')}): Kostenloses Erstgespräch vereinbaren.
 `

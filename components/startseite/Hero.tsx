@@ -36,7 +36,9 @@ export default function Hero() {
               src={b.src}
               alt=""
               fill
-              priority={i < 2}
+              // Nur das grosse Bild: ein zweites priorisiertes Bild konkurriert
+              // auf dem Handy mit dem LCP-Bild um Bandbreite.
+              priority={i === 0}
               sizes={i === 0 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'}
               className="hero-zoom object-cover"
               style={{ animationDelay: `${i * 0.08}s` }}

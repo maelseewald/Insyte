@@ -97,7 +97,7 @@ ${faqText}
 ## Weitere Seiten
 
 - [Projekte](${url('/projekte')}): Referenzprojekte und bisherige Arbeiten.
-- [Team](${url('/team')}): Wer bei Insyte arbeitet.
+- [Über uns](${url('/team')}): Wer hinter Insyte steht.
 - [Kontakt](${url('/kontakt')}): Kostenloses Erstgespräch vereinbaren.
 `
 

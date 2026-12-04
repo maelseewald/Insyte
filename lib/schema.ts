@@ -1,5 +1,5 @@
 import { SITE_URL, url, BUSINESS, ORGANISATION_ID, PERSON_ID } from '@/lib/site'
-import { leistungen } from '@/lib/leistungen'
+import { leistungen, type Leistung } from '@/lib/leistungen'
 import type { Frage } from '@/lib/faq'
 
 /**
@@ -102,10 +102,40 @@ export function firmenSchema() {
       itemListElement: leistungen.map((l) => ({
         '@type': 'Offer',
         itemOffered: { '@type': 'Service', name: l.name, url: url(`/leistungen/${l.slug}`) },
-        ...(l.preisAb !== null
-          ? { priceSpecification: { '@type': 'PriceSpecification', minPrice: l.preisAb, priceCurrency: 'CHF' } }
-          : {}),
+        ...(preisSpezifikation(l) ? { priceSpecification: preisSpezifikation(l) } : {}),
       })),
     },
+  }
+}
+
+/**
+ * Preisangabe einer Leistung. Ab-Preis als `minPrice`; bei Monatspreisen
+ * (Wartung) als `UnitPriceSpecification` mit monatlicher Abrechnung, sonst
+ * läse Google CHF 50 als Einmalpreis. `null` ohne Einstiegspreis: Ein
+ * Angebot ohne Betrag meldet Google als unvollständig.
+ */
+export function preisSpezifikation(l: Leistung) {
+  if (l.preisAb === null) return null
+  return l.preisEinheit === 'pro Monat'
+    ? {
+        '@type': 'UnitPriceSpecification',
+        minPrice: l.preisAb,
+        priceCurrency: 'CHF',
+        billingDuration: 'P1M',
+        unitText: 'pro Monat',
+      }
+    : { '@type': 'PriceSpecification', minPrice: l.preisAb, priceCurrency: 'CHF' }
+}
+
+/** Die Website als Ganzes, herausgegeben von der Firma (app/layout.tsx). */
+export function websiteSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    url: SITE_URL,
+    name: BUSINESS.name,
+    inLanguage: 'de-CH',
+    publisher: { '@id': ORGANISATION_ID },
   }
 }

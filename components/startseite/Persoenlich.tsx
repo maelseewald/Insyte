@@ -35,15 +35,15 @@ export default function Persoenlich() {
             Kein anonymer Anbieter
           </h2>
           <p className="mt-8 max-w-2xl font-display text-h3 text-sand/80 text-balance">
-            Bei Insyte arbeitest du direkt mit den Menschen, die dein Projekt
-            bauen. Wir hören zu, denken mit und erklären Technik in einfacher
+            Bei Insyte arbeitest du direkt mit der Person, die dein Projekt
+            baut. Wir hören zu, denken mit und erklären Technik in einfacher
             Sprache.
           </p>
           <Link
             href="/team"
             className="group mt-10 inline-flex items-center gap-2 rounded-full border border-sand/25 px-6 py-3.5 text-sm font-medium text-sand transition-colors duration-200 hover:border-sand/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand/50"
           >
-            Unser Team
+            Über uns
             <ArrowIcon bewegt />
           </Link>
         </Einblenden>

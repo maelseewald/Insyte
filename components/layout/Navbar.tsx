@@ -94,7 +94,8 @@ export default function Navbar() {
         }`}
       >
         {/* Logo */}
-        <Link href="/" className="group flex items-center gap-2 shrink-0">
+        {/* py-3: Trefferfläche über 44 px hoch, die Wortmarke allein ist 22 px. */}
+        <Link href="/" className="group flex items-center gap-2 shrink-0 py-3 -my-3">
           <svg
             width="22"
             height="22"

@@ -10,7 +10,7 @@ import { faqGruppen } from '@/lib/faq'
 export const metadata: Metadata = {
   title: 'Kontakt zum Webentwickler in Zürich | Insyte',
   description:
-    'Projekt starten mit Insyte: schreib mir, ich melde mich innerhalb von 24 Stunden. Ein fester Ansprechpartner, kein Callcenter.',
+    'Projekt starten: Schreib uns, wir melden uns innerhalb von 24 Stunden. Ein fester Ansprechpartner, kein Callcenter. Das Erstgespräch kostet nichts.',
   alternates: { canonical: url('/kontakt') },
   openGraph: {
     title: 'Kontakt zu Insyte',
