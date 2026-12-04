@@ -39,7 +39,11 @@ export default function Hero() {
               // Nur das grosse Bild: ein zweites priorisiertes Bild konkurriert
               // auf dem Handy mit dem LCP-Bild um Bandbreite.
               priority={i === 0}
-              sizes={i === 0 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'}
+              // Handy: Das grosse Bild füllt den ganzen hohen Bildschirm und wird
+              // dafür seitlich beschnitten, dargestellt also rund dreimal so
+              // breit wie der Bildschirm. Mit 100vw lud der Browser eine zu
+              // kleine Fassung, und das Foto wirkte unscharf.
+              sizes={i === 0 ? '(min-width: 768px) 50vw, 200vw' : '(min-width: 768px) 25vw, 50vw'}
               // Qualität 60 statt 75: auf dem Handy rund ein Drittel leichter,
               // unter der dunklen Überlagerung nicht sichtbar.
               quality={60}

@@ -223,7 +223,8 @@ Title die Keyword-Karte in `docs/seo.md` (Teil 1) prüfen und nachführen.
 anderen Seiten zielen nicht auf diesen Begriff. Umgezogene Seiten bekommen eine 308-Weiterleitung in
 `next.config.mjs`, direkt aufs Ziel. Nach jedem Deploy mit neuen oder
 geänderten Seiten `npm run indexnow` ausführen (meldet die Sitemap an Bing
-und Co.).
+und Co.). Nach einer Textänderung an festen Seiten `STAND` in
+`app/sitemap.ts` nachführen.
 
 ### Google-Bewertungen
 

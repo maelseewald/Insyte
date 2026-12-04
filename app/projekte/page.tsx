@@ -3,6 +3,8 @@ import { url } from '@/lib/site'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import ProjekteSeite from '@/components/sections/ProjekteSeite'
+import JsonLd from '@/components/ui/JsonLd'
+import { brotkrumenSchema } from '@/lib/schema'
 
 export const metadata: Metadata = {
   title: 'Referenzen: Website-Projekte von Insyte',
@@ -24,6 +26,7 @@ export default function ProjektePage() {
   return (
     <>
       <Navbar />
+      <JsonLd daten={[brotkrumenSchema([{ name: 'Projekte', pfad: '/projekte' }])]} />
       <main>
         <ProjekteSeite />
       </main>

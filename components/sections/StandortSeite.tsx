@@ -6,7 +6,11 @@ import { type Standort, standortBySlug } from '@/lib/standorte'
 import Abschluss from '@/components/bausteine/Abschluss'
 import TextAbschnitt, { Fliesstext } from '@/components/bausteine/TextAbschnitt'
 import ArrowIcon from '@/components/ui/ArrowIcon'
-import { brotkrumenSchema } from '@/lib/schema'
+import { brotkrumenSchema, faqSchema } from '@/lib/schema'
+import { projectById } from '@/lib/projects'
+import Ablauf from '@/components/bausteine/Ablauf'
+import Referenz from '@/components/bausteine/Referenz'
+import FaqListe from '@/components/ui/FaqListe'
 import JsonLd from '@/components/ui/JsonLd'
 import AusDemBlog from '@/components/bausteine/AusDemBlog'
 import { artikelNachDatum } from '@/lib/blog'
@@ -30,11 +34,13 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
   const breadcrumbSchema = brotkrumenSchema([
     { name: standort.eyebrow, pfad: pfad },
   ])
+  const referenz = standort.referenz ? projectById(standort.referenz) : undefined
+  const fragen = standort.fragen ?? []
 
   return (
     <>
       <Navbar />
-      <JsonLd daten={[breadcrumbSchema]} />
+      <JsonLd daten={fragen.length > 0 ? [breadcrumbSchema, faqSchema(fragen)] : [breadcrumbSchema]} />
 
       <main>
         {/* Kopf mit Vollbild-Foto wie Leistungsseiten: macht beim Einstieg
@@ -96,9 +102,16 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
           </div>
         </TextAbschnitt>
 
+        {/* Ablauf am Beispiel einer Website, wie auf der Startseite. */}
+        <Ablauf hintergrund="bg-sand" />
+
+        {referenz && (
+          <Referenz projekt={referenz} eyebrow="Referenz" titel="Ein Projekt aus Zürich" hintergrund="bg-white" />
+        )}
+
         {/* Verweist auf die Leistungen, statt sie hier zu wiederholen.
             Die Seite soll schlank bleiben; die Preise stehen ohnehin dort. */}
-        <TextAbschnitt eyebrow="Leistungen" titel="Was wir machen" trennlinie={false}>
+        <TextAbschnitt eyebrow="Leistungen" titel="Was wir machen" hintergrund={referenz ? 'bg-sand' : 'bg-white'} trennlinie={false}>
           <Fliesstext>
             <p>
               Websites, Web-Apps und individuelle Software, dazu
@@ -111,6 +124,26 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
             <ArrowIcon bewegt />
           </Link>
         </TextAbschnitt>
+
+        {/* Fragen nur zu dieser Seite, sichtbar passend zum FAQPage-Schema. */}
+        {fragen.length > 0 && (
+          <TextAbschnitt
+            eyebrow="Fragen"
+            titel="Häufige Fragen"
+            hintergrund="bg-white"
+            trennlinie={false}
+            seite={
+              <Fliesstext>
+                <p>
+                  Allgemeine Fragen zu Preis, Dauer und Ablauf stehen auf der{' '}
+                  <Link href="/faq">FAQ-Seite</Link>.
+                </p>
+              </Fliesstext>
+            }
+          >
+            <FaqListe fragen={fragen} ersteOffen />
+          </TextAbschnitt>
+        )}
 
         {verwandt.length > 0 && (
           <TextAbschnitt eyebrow="Weiterlesen" titel="Auch interessant" klein>

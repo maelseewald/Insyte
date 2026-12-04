@@ -44,6 +44,9 @@ export default function SeitenKopf({
         fill
         priority
         sizes="100vw"
+        // Wie im Hero der Startseite: unter der dunklen Überlagerung ist
+        // Qualität 60 nicht von 75 zu unterscheiden, aber deutlich leichter.
+        quality={60}
         className={`hero-zoom object-cover ${bildPosition}`}
       />
       <div className="absolute inset-0 bg-nacht/45" aria-hidden="true" />

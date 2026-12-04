@@ -2,26 +2,36 @@ import Link from 'next/link'
 import Image from 'next/image'
 import ArrowIcon from '@/components/ui/ArrowIcon'
 import Einblenden from '@/components/bausteine/Einblenden'
-import { latestProjects } from '@/lib/projects'
+import { latestProjects, type Project } from '@/lib/projects'
 import AbschnittTitel from '@/components/bausteine/AbschnittTitel'
 
-const [PROJEKT] = latestProjects(1)
+const [NEUESTES] = latestProjects(1)
 
 /**
- * Das aktuelle Projekt gross: Foto links, Beschreibung und Links rechts.
- * Gebaut für ein einzelnes Projekt; kommen weitere dazu, zeigt die Seite
- * /projekte alle.
+ * Ein Projekt gross: Foto links, Beschreibung und Links rechts. Auf der
+ * Startseite das neueste, auf den Landingpages eine passende Referenz.
+ * Alle Projekte zeigt die Seite /projekte.
  */
-export default function Projekte() {
-  if (!PROJEKT) return null
-  const p = PROJEKT
+export default function Referenz({
+  projekt = NEUESTES,
+  eyebrow = 'Projekt',
+  titel = 'Was wir gebaut haben',
+  hintergrund = 'bg-sand',
+}: {
+  projekt?: Project
+  eyebrow?: React.ReactNode
+  titel?: React.ReactNode
+  hintergrund?: 'bg-sand' | 'bg-white'
+}) {
+  if (!projekt) return null
+  const p = projekt
 
   return (
-    <section id="portfolio" className="bg-sand px-6 py-24 md:py-32">
+    <section id="portfolio" className={`${hintergrund} px-6 py-24 md:py-32`}>
       <div className="mx-auto w-full max-w-seite">
         <Einblenden className="mb-12 md:mb-16">
-          <AbschnittTitel eyebrow="Projekt">
-            Was wir gebaut haben
+          <AbschnittTitel eyebrow={eyebrow}>
+            {titel}
           </AbschnittTitel>
         </Einblenden>
 
@@ -29,7 +39,7 @@ export default function Projekte() {
           <Einblenden className="lg:col-span-7">
             <Link
               href={`/projekte/${p.id}`}
-              className="group relative block aspect-[16/10] max-h-[640px] w-full overflow-hidden rounded-2xl bg-nacht focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen focus-visible:ring-offset-4 focus-visible:ring-offset-sand"
+              className={`group relative block aspect-[16/10] max-h-[640px] w-full overflow-hidden rounded-2xl bg-nacht focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen focus-visible:ring-offset-4 ${hintergrund === 'bg-sand' ? 'focus-visible:ring-offset-sand' : 'focus-visible:ring-offset-white'}`}
             >
               {p.bild && (
                 <Image

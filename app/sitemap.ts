@@ -11,6 +11,13 @@ import { artikelNachDatum } from '@/lib/blog'
  * `lib/projects.ts` erzeugt, damit ein neues Projekt nicht an zwei Stellen
  * nachgetragen werden muss.
  */
+/**
+ * Letzte inhaltliche Änderung der festen Seiten. Bewusst kein `new Date()`:
+ * Das wäre bei jedem Build ein neues Datum, und Google lernt, dem Feld
+ * nicht zu trauen. Nach einer echten Textänderung hier nachführen.
+ */
+const STAND = new Date('2026-12-04')
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const seiten: Array<{
     pfad: string
@@ -31,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const statisch = seiten.map((seite) => ({
     url: url(seite.pfad),
-    lastModified: new Date(),
+    lastModified: STAND,
     changeFrequency: seite.frequenz,
     priority: seite.prioritaet,
   }))
@@ -40,14 +47,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // die Suchbegriffe, für die gefunden werden soll.
   const standorte = standortSlugs().map((slug) => ({
     url: url(`/${slug}`),
-    lastModified: new Date(),
+    lastModified: STAND,
     changeFrequency: 'monthly' as const,
     priority: 0.9,
   }))
 
   const leistungen = leistungSlugs().map((slug) => ({
     url: url(`/leistungen/${slug}`),
-    lastModified: new Date(),
+    lastModified: STAND,
     changeFrequency: 'monthly' as const,
     priority: 0.8,
   }))

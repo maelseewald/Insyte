@@ -8,6 +8,8 @@ import ArrowIcon from '@/components/ui/ArrowIcon'
 import Abschluss from '@/components/bausteine/Abschluss'
 import SeitenTitel from '@/components/bausteine/SeitenTitel'
 import ArtikelKarte from '@/components/bausteine/ArtikelKarte'
+import JsonLd from '@/components/ui/JsonLd'
+import { brotkrumenSchema } from '@/lib/schema'
 
 export const metadata: Metadata = {
   title: 'Blog: Websites, SEO und Software für KMU | Insyte',
@@ -31,6 +33,7 @@ export default function BlogPage() {
   return (
     <>
       <Navbar />
+      <JsonLd daten={[brotkrumenSchema([{ name: 'Blog', pfad: '/blog' }])]} />
       <main>
         <SeitenTitel
           eyebrow={anzahl > 0 ? `Blog · ${String(anzahl).padStart(2, '0')} Artikel` : 'Blog'}

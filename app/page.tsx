@@ -4,7 +4,7 @@ import Hero from '@/components/startseite/Hero'
 import Warum from '@/components/startseite/Warum'
 import Leistungen from '@/components/startseite/Leistungen'
 import Persoenlich from '@/components/startseite/Persoenlich'
-import Projekte from '@/components/startseite/Projekte'
+import Referenz from '@/components/bausteine/Referenz'
 import Ablauf from '@/components/bausteine/Ablauf'
 import Abschluss from '@/components/bausteine/Abschluss'
 
@@ -20,7 +20,7 @@ export default function Home() {
         <Warum />
         <Leistungen />
         <Persoenlich />
-        <Projekte />
+        <Referenz />
         <Ablauf />
         <Abschluss />
       </main>

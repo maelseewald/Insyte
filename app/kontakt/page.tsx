@@ -6,6 +6,8 @@ import Link from 'next/link'
 import Kontakt from '@/components/sections/Kontakt'
 import FaqListe from '@/components/ui/FaqListe'
 import { faqGruppen } from '@/lib/faq'
+import JsonLd from '@/components/ui/JsonLd'
+import { brotkrumenSchema } from '@/lib/schema'
 
 export const metadata: Metadata = {
   title: 'Kontakt zum Webentwickler in Zürich | Insyte',
@@ -27,6 +29,7 @@ export default function KontaktPage() {
   return (
     <>
       <Navbar />
+      <JsonLd daten={[brotkrumenSchema([{ name: 'Kontakt', pfad: '/kontakt' }])]} />
       <main>
         <Kontakt />
 

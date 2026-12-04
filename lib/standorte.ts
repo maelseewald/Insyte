@@ -19,6 +19,8 @@
  * anderen steht, und welchen Suchbegriff sie allein bedient.
  */
 
+import type { Frage } from '@/lib/faq'
+
 export type Abschnitt = { titel: string; text: string[] }
 export type Branche = { titel: string; text: string }
 
@@ -45,6 +47,14 @@ export type Standort = {
    * brächte keinen thematischen Bezug.
    */
   artikel: string[]
+  /**
+   * Fragen, die nur zu dieser Seite gehören. Nicht dieselben wie auf /faq
+   * oder den Leistungsseiten: doppelt ausgezeichnete Fragen ranken
+   * gegeneinander (siehe lib/faq.ts).
+   */
+  fragen?: Frage[]
+  /** Projekt aus lib/projects.ts, das als Referenz passt (Id). */
+  referenz?: string
 }
 
 const ALL: Standort[] = [
@@ -107,6 +117,30 @@ const ALL: Standort[] = [
     ],
     verwandt: ['webagentur-schweiz', 'website-schweiz'],
     artikel: ['google-unternehmensprofil', 'speisekarte-pdf-google'],
+    // Verein aus Zürich-Altstetten: die passende Referenz für den Kanton.
+    referenz: 'us-avellino-zurigo',
+    fragen: [
+      {
+        frage: 'Kommst du für das Erstgespräch auch zu mir in den Betrieb?',
+        antwort:
+          'Ja, im Kanton Zürich gerne. Vor Ort sieht man oft in einer halben Stunde, was am Telefon eine Stunde Erklären braucht: wie Anfragen heute hereinkommen, wer sie bearbeitet und was dabei hängen bleibt. Das kostet nichts extra. Wer lieber per Video spricht, macht das per Video, das Ergebnis ist dasselbe.',
+      },
+      {
+        frage: 'Warum ist Insyte günstiger als viele andere Webagenturen in Zürich?',
+        antwort:
+          'Weil kein Apparat mitbezahlt wird. Grössere Agenturen rechnen Projektleitung, Vertrieb und Abstimmung zwischen mehreren Leuten in jeden Auftrag ein. Bei Insyte gibt es das nicht: Wer das Gespräch führt, setzt das Projekt auch um. Darum beginnen Websites bei CHF 1\'500, und der Preis steht vor dem Start als Festpreis in der Offerte.',
+      },
+      {
+        frage: 'Hilfst du auch dabei, dass mein Betrieb in Zürich bei Google gefunden wird?',
+        antwort:
+          'Ja. Jede Website bekommt die technischen Grundlagen dafür: saubere Titel, eine Sitemap und strukturierte Daten, die Google sagen, dass hier ein Betrieb in Zürich sitzt. Wer mehr will, etwa Unterstützung beim Google-Unternehmensprofil oder Inhalte für bestimmte Suchbegriffe, bekommt das als eigene Leistung. Was dazu gehört, steht bei der Suchmaschinenoptimierung.',
+      },
+      {
+        frage: 'Für welche Betriebe lohnt sich eine kleine Webagentur?',
+        antwort:
+          'Für die meisten KMU, Vereine und Selbstständigen. Sie brauchen eine Website, die Anfragen bringt, oder ein Werkzeug, das einen Ablauf vereinfacht, und vor allem einen Ansprechpartner, der erreichbar bleibt. Weniger passend ist eine kleine Agentur, wenn mehrere Teams parallel arbeiten müssen oder eine Kampagne über viele Kanäle gleichzeitig läuft.',
+      },
+    ],
   },
 
   {
