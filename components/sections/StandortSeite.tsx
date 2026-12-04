@@ -11,6 +11,7 @@ import JsonLd from '@/components/ui/JsonLd'
 import AusDemBlog from '@/components/bausteine/AusDemBlog'
 import { artikelNachDatum } from '@/lib/blog'
 import GoogleBewertungen from '@/components/ui/GoogleBewertungen'
+import SeitenKopf from '@/components/bausteine/SeitenKopf'
 
 /**
  * Darstellung der Landingpages aus `lib/standorte.ts`.
@@ -36,45 +37,44 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
       <JsonLd daten={[breadcrumbSchema]} />
 
       <main>
-        {/* Kopf: Text links, rechts die Karte als Platte mit Tiefe. Grün
-            steht nur auf dem Button. */}
-        <section className="overflow-hidden bg-sand px-6 pb-20 pt-32 md:pb-28 md:pt-40">
-          <div className="mx-auto grid max-w-seite items-center gap-14 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-6">
-              <p className="label-mono label-mono-gross text-gruen mb-5">{standort.eyebrow}</p>
-              <h1 className="font-display font-bold text-h1-seite text-wald text-balance mb-7">
-                {standort.h1}
-              </h1>
-              <p className="text-erde text-lg leading-relaxed max-w-xl">
-                {standort.lead}
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <Link href="/kontakt" className="btn-primary">
-                  Projekt starten
-                </Link>
-                <Link
-                  href="/leistungen"
-                  className="py-2 text-sm font-medium text-wald underline-offset-4 hover:underline"
-                >
-                  Leistungen ansehen
-                </Link>
-              </div>
-              <div className="mt-6">
-                <GoogleBewertungen />
-              </div>
-            </div>
-            <div
-              className={`mx-auto w-full lg:col-span-6 lg:col-start-7 ${
-                standort.karte === 'zuerich' ? 'max-w-sm lg:max-w-md' : 'max-w-xl'
-              }`}
-            >
-              <StandortKarte karte={standort.karte} />
-            </div>
+        {/* Kopf mit Vollbild-Foto wie Leistungsseiten: macht beim Einstieg
+            über die Suche Eindruck. Bewertungen direkt sichtbar. */}
+        <SeitenKopf
+          vollbild
+          bild={standort.bild}
+          eyebrow={standort.eyebrow}
+          titel={standort.h1}
+          lead={standort.lead}
+        >
+          <Link href="/kontakt" className="group hero-btn-primary">
+            Projekt starten
+            <ArrowIcon bewegt />
+          </Link>
+          <Link href="/leistungen" className="hero-btn-secondary backdrop-blur-sm">
+            Leistungen ansehen
+          </Link>
+          <div className="basis-full">
+            <GoogleBewertungen dunkel />
           </div>
-        </section>
+        </SeitenKopf>
 
+
+        {/* Die Karte steht links unter dem Titel des ersten Abschnitts. */}
         {standort.abschnitte.map((a, i) => (
-          <TextAbschnitt key={a.titel} nummer={i + 1} titel={a.titel}>
+          <TextAbschnitt
+            key={a.titel}
+            nummer={i + 1}
+            titel={a.titel}
+            hintergrund={i === 0 ? 'bg-white' : 'bg-sand'}
+            trennlinie={i > 1}
+            seite={
+              i === 0 ? (
+                <div className={`hidden lg:block ${standort.karte === 'zuerich' ? 'max-w-xs' : 'max-w-sm'}`}>
+                  <StandortKarte karte={standort.karte} />
+                </div>
+              ) : undefined
+            }
+          >
             <Fliesstext einstieg={i === 0}>
               {a.text.map((absatz, j) => (
                 <p key={j}>{absatz}</p>

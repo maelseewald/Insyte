@@ -28,7 +28,9 @@ export type Standort = {
   metaDescription: string
   eyebrow: string
   h1: string
-  /** Karte im Kopf: die ganze Schweiz oder nur der Kanton Zürich. */
+  /** Foto im Seitenkopf, randlos und dunkel überlagert (Bildregeln in CLAUDE.md). */
+  bild: string
+  /** Karte im ersten Abschnitt: die ganze Schweiz oder nur der Kanton Zürich. */
   karte: 'schweiz' | 'zuerich'
   lead: string
   abschnitte: Abschnitt[]
@@ -48,6 +50,8 @@ export type Standort = {
 const ALL: Standort[] = [
   {
     slug: 'webagentur-zuerich',
+    // Foto: Unsplash, Unsplash-Lizenz.
+    bild: '/startseite/zuerich.jpg',
     karte: 'zuerich',
     metaTitle: 'Webagentur Zürich für KMU: Websites ab CHF 1\'500 | Insyte',
     metaDescription:
@@ -107,6 +111,8 @@ const ALL: Standort[] = [
 
   {
     slug: 'webagentur-schweiz',
+    // Foto: Kevin Schmid auf Unsplash (5_CX9TxKRdI), Unsplash-Lizenz.
+    bild: '/startseite/standort-schweiz.jpg',
     karte: 'schweiz',
     metaTitle: 'Webagentur Schweiz: ortsunabhängig für KMU | Insyte',
     metaDescription:
@@ -162,6 +168,8 @@ const ALL: Standort[] = [
 
   {
     slug: 'website-schweiz',
+    // Foto: Noah Grossenbacher auf Unsplash (R-8d2kLo5ks), Unsplash-Lizenz.
+    bild: '/startseite/standort-website-schweiz.jpg',
     karte: 'schweiz',
     metaTitle: 'Website für die Schweiz: Sprache, Recht, Hosting | Insyte',
     metaDescription:

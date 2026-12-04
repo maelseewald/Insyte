@@ -14,6 +14,7 @@ export default function SeitenKopf({
   children,
   bild,
   bildPosition = 'object-center',
+  vollbild = false,
 }: {
   eyebrow: React.ReactNode
   titel: React.ReactNode
@@ -22,6 +23,8 @@ export default function SeitenKopf({
   children?: React.ReactNode
   bild: string
   bildPosition?: string
+  /** Bildschirmhoch wie der Homepage-Hero, für Einstiegsseiten aus der Suche. */
+  vollbild?: boolean
 }) {
   return (
     <section
@@ -29,7 +32,11 @@ export default function SeitenKopf({
       /* Mindesthöhe statt fester Höhe: Auf dem Handy wächst der Kopf mit dem
          Inhalt. Eine feste Höhe schob langen Text nach oben unter die
          Navigation, weil der Inhalt unten ausgerichtet ist. */
-      className="relative flex min-h-[78svh] flex-col overflow-hidden bg-nacht lg:h-[78svh] lg:min-h-[560px] lg:max-h-[900px]"
+      className={`relative flex flex-col overflow-hidden bg-nacht ${
+        vollbild
+          ? 'min-h-svh lg:h-svh lg:min-h-[640px]'
+          : 'min-h-[78svh] lg:h-[78svh] lg:min-h-[560px] lg:max-h-[900px]'
+      }`}
     >
       <Image
         src={bild}

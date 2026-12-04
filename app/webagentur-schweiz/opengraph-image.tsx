@@ -10,6 +10,6 @@ export default function Image() {
   return vorschaubild({
     stichwort: standort.eyebrow,
     titel: standort.h1,
-    foto: '/startseite/zuerich.jpg',
+    foto: standort.bild,
   })
 }

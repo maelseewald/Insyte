@@ -75,9 +75,26 @@ public/projekte/        Projektbilder
 
 ## Bilder
 
-Alle Fotos bilden eine Serie, als wären sie vom selben Fotografen am selben
-Abend aufgenommen. Mael generiert sie mit ChatGPT und legt sie in
-`~/Downloads`.
+**Echte Fotos haben Vorrang** (Entscheid vom 04.12.2026): KI-generierte
+Bilder wirken auf einer Agenturseite unecht. Reihenfolge:
+
+1. Eigene Fotos von Mael (Arbeit, Arbeitsplatz, Kunden, Zürich).
+2. Echte Fotos von Unsplash (kostenlos, Unsplash-Lizenz). Über die
+   Unsplash-Website suchen, nur Bilder ohne «Unsplash+» nehmen, über den
+   offiziellen Download-Link laden und Fotograf plus Foto-ID als Kommentar
+   neben `bild` vermerken.
+3. ChatGPT-Bilder nur noch übergangsweise, wenn nichts Echtes passt.
+
+**TODO: KI-Bilder durch echte Fotos ersetzen.** Noch generiert sind:
+- Leistungsseiten: `leistung-webdesign`, `leistung-webentwicklung`,
+  `leistung-software`, `leistung-seo`, `leistung-wartung`
+- Blog: `blog-speisekarte`, `blog-baukasten`, `blog-google-profil`
+- Projekt: `us-avellino-huddle` (am besten ein echtes Foto vom Verein)
+Bei jeder Session, die Bilder berührt, Mael daran erinnern. Erledigte
+Einträge hier streichen.
+
+Alle Fotos sollen trotzdem zusammenpassen: eher Abendlicht, gedämpft, ruhige
+Fläche unten links für Text. Die Prompts unten gelten für den Fall 3.
 
 **Wenn Mael ein neues Bild braucht** (neuer Blogartikel, neues Projekt, neue
 Leistung, «mach den Prompt»): sofort den passenden Prompt unten liefern,
