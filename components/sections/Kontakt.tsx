@@ -5,6 +5,7 @@ import NachtDeko from '@/components/ui/NachtDeko'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
 import { fadeInUp } from '@/lib/motion'
 import { BUSINESS } from '@/lib/site'
+import GoogleBewertungen from '@/components/ui/GoogleBewertungen'
 
 /**
  * Kontaktformular als Dialog: eine Frage, ein Feld, dann weiter. Vier
@@ -157,6 +158,9 @@ export default function Kontakt() {
             Verkaufsgespräch, kein Druck. Nur ein ehrliches Gespräch darüber,
             ob und wie wir helfen können.
           </p>
+          <div className="mt-5">
+            <GoogleBewertungen dunkel />
+          </div>
           <dl className="mt-10 space-y-4 text-sm">
             <div className="flex gap-4">
               <dt className="w-16 shrink-0 font-mono text-xs tracking-[0.14em] uppercase text-sand/45 pt-0.5">Telefon</dt>

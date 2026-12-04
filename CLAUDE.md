@@ -183,7 +183,9 @@ Sitemap und Vorschaubild lesen von dort.
   Bild-Prompt liefern.
 - `inhalt`: Blöcke (`absatz`, `zwischentitel`, `liste`, `zitat`), kein
   Markdown. Links im Text als `{ text, href }`, interne Pfade beginnen mit `/`.
-- `leistungen`: **Pflicht**, die Slugs der passenden Leistungsseiten. Dort
+- `leistungen`: **Pflicht**, die Slugs der passenden Leistungsseiten.
+  Passt der Artikel zu einer Landingpage, seinen Slug dort unter `artikel`
+  in `lib/standorte.ts` eintragen. Dort
   erscheint der Artikel unter «Aus dem Blog» und bekommt so interne Links.
 - Jeder Artikel verlinkt im Text auf mindestens eine passende Leistungsseite.
 - `abschluss` nur, wenn der Artikel eine eigene Aufforderung braucht.
@@ -205,6 +207,14 @@ anderen Seiten zielen nicht auf diesen Begriff. Umgezogene Seiten bekommen eine 
 `next.config.mjs`, direkt aufs Ziel. Nach jedem Deploy mit neuen oder
 geänderten Seiten `npm run indexnow` ausführen (meldet die Sitemap an Bing
 und Co.).
+
+### Google-Bewertungen
+
+Anzahl und Schnitt stehen in `bewertungen` in `lib/site.ts` und erscheinen
+über `<GoogleBewertungen>` auf Startseite, Landing-, Leistungs- und
+Kontaktseite. Bei neuen Bewertungen dort nachführen. Nie als
+`aggregateRating` ins Schema: Google wertet selbst ausgezeichnete
+Bewertungen des eigenen Unternehmens nicht.
 
 ## Schriften
 

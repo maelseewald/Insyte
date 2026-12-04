@@ -18,6 +18,7 @@ import { artikelZuLeistung } from '@/lib/blog'
 import { brotkrumenSchema, faqSchema, preisSpezifikation } from '@/lib/schema'
 import { url, SITE_URL } from '@/lib/site'
 import AusDemBlog from '@/components/bausteine/AusDemBlog'
+import GoogleBewertungen from '@/components/ui/GoogleBewertungen'
 
 type Props = { params: { slug: string } }
 
@@ -90,7 +91,8 @@ export default function LeistungPage({ params }: Props) {
           bild={leistung.bild}
           eyebrow={
             <nav aria-label="Brotkrumen">
-              <Link href="/leistungen" className="transition-colors hover:text-white">
+              {/* py-1.5: Trefferfläche über 24 px (WCAG 2.2), Text bleibt klein. */}
+              <Link href="/leistungen" className="inline-block py-1.5 -my-1.5 transition-colors hover:text-white">
                 Leistungen
               </Link>
               <span className="mx-2 text-salbei/60">/</span>
@@ -107,6 +109,9 @@ export default function LeistungPage({ params }: Props) {
           <Link href="#ablauf" className="hero-btn-secondary backdrop-blur-sm">
             So läuft es ab
           </Link>
+          <div className="basis-full">
+            <GoogleBewertungen dunkel />
+          </div>
         </SeitenKopf>
 
         {/* Ausgangslage. Die Skizze steht links unter dem Titel. */}

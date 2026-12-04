@@ -40,6 +40,9 @@ export default function Hero() {
               // auf dem Handy mit dem LCP-Bild um Bandbreite.
               priority={i === 0}
               sizes={i === 0 ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'}
+              // Qualität 60 statt 75: auf dem Handy rund ein Drittel leichter,
+              // unter der dunklen Überlagerung nicht sichtbar.
+              quality={60}
               className="hero-zoom object-cover"
               style={{ animationDelay: `${i * 0.08}s` }}
             />

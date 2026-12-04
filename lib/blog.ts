@@ -262,7 +262,11 @@ const artikel: Artikel[] = [
       { typ: 'zwischentitel', text: 'Unsere Empfehlung' },
       {
         typ: 'absatz',
-        text: 'Wenn du eine einfache Visitenkarte brauchst und gern selbst Hand anlegst: Nimm einen Baukasten, das ist eine vernünftige Entscheidung. Wenn deine Website Kunden gewinnen soll, mit deinem Betrieb wachsen muss oder mehr können soll als informieren, lohnt sich eine eigene Lösung. Im Zweifel hilft ein kurzes Gespräch, in dem wir ehrlich sagen, welcher Weg für dich mehr Sinn ergibt.',
+        text: [
+          'Wenn du eine einfache Visitenkarte brauchst und gern selbst Hand anlegst: Nimm einen Baukasten, das ist eine vernünftige Entscheidung. Wenn deine Website Kunden gewinnen soll, mit deinem Betrieb wachsen muss oder mehr können soll als informieren, lohnt sich ',
+          { text: 'eine eigene Lösung', href: '/leistungen/webdesign-zuerich' },
+          '. Im Zweifel hilft ein kurzes Gespräch, in dem wir ehrlich sagen, welcher Weg für dich mehr Sinn ergibt.',
+        ],
       },
     ],
   },
@@ -319,7 +323,13 @@ const artikel: Artikel[] = [
       { typ: 'zwischentitel', text: 'So fängst du an' },
       {
         typ: 'absatz',
-        text: 'Such zuerst nach deinem Betrieb auf Google Maps. Oft existiert schon ein Eintrag, den jemand anderes angelegt hat. Dann kannst du ihn übernehmen, statt einen neuen zu erstellen. Fülle danach alle Angaben aus, lade ein paar gute Fotos hoch und nimm dir vor, das Profil einmal im Monat kurz anzuschauen. Wenn du dabei Unterstützung willst, helfen wir dir gern, das Profil sauber aufzusetzen und mit deiner Website abzustimmen.',
+        text: [
+          'Such zuerst nach deinem Betrieb auf Google Maps. Oft existiert schon ein Eintrag, den jemand anderes angelegt hat. Dann kannst du ihn übernehmen, statt einen neuen zu erstellen. Fülle danach alle Angaben aus, lade ein paar gute Fotos hoch und nimm dir vor, das Profil einmal im Monat kurz anzuschauen. Wenn du dabei Unterstützung willst, helfen wir dir ',
+          { text: 'als Webagentur in Zürich', href: '/webagentur-zuerich' },
+          ' gern, ',
+          { text: 'das Profil sauber aufzusetzen', href: '/leistungen/seo-zuerich' },
+          ' und mit deiner Website abzustimmen.',
+        ],
       },
     ],
   },

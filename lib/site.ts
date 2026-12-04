@@ -53,6 +53,16 @@ export const BUSINESS = {
   /* Wie im Google-Business-Profil (von Mael bestätigt am 04.12.2026):
      täglich 07:00 bis 17:00. Änderungen immer an beiden Orten. */
   oeffnungszeiten: { tage: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], von: '07:00', bis: '17:00' },
+  /* Google-Business-Profil. Der Maps-Link mit Place-ID ist stabil; der
+     g.page-Link öffnet direkt das Bewertungsformular. */
+  googleProfil:
+    'https://www.google.com/maps/search/?api=1&query=Insyte&query_place_id=ChIJjRUL164LkEcRzmrN__Tr9R0',
+  googleBewerten: 'https://g.page/r/Cc5qzf_06_UdEBM/review',
+  /* Stand der Google-Bewertungen, von Hand nachführen, wenn neue dazukommen.
+     Nur als Text mit Link auf das Profil, bewusst ohne aggregateRating im
+     Schema: Google wertet selbst ausgezeichnete Bewertungen des eigenen
+     Unternehmens nicht und kann sie als Spam behandeln. */
+  bewertungen: { anzahl: 5, schnitt: '5.0', stand: '2026-12-04' },
   sameAs: [
     'https://www.linkedin.com/company/insyte-ch/',
     'https://www.instagram.com/insyte_ch/',

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import ArrowIcon from '@/components/ui/ArrowIcon'
 import Einblenden from '@/components/bausteine/Einblenden'
+import GoogleBewertungen from '@/components/ui/GoogleBewertungen'
 
 /**
  * Wer hinter Insyte steht: dunkle Kontrastfläche mitten in der hellen
@@ -46,6 +47,9 @@ export default function Persoenlich() {
             Über uns
             <ArrowIcon bewegt />
           </Link>
+          <div className="mt-6">
+            <GoogleBewertungen dunkel />
+          </div>
         </Einblenden>
       </div>
     </section>

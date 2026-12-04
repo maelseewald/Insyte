@@ -10,6 +10,7 @@ import { brotkrumenSchema } from '@/lib/schema'
 import JsonLd from '@/components/ui/JsonLd'
 import AusDemBlog from '@/components/bausteine/AusDemBlog'
 import { artikelNachDatum } from '@/lib/blog'
+import GoogleBewertungen from '@/components/ui/GoogleBewertungen'
 
 /**
  * Darstellung der Landingpages aus `lib/standorte.ts`.
@@ -57,6 +58,9 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
                 >
                   Leistungen ansehen
                 </Link>
+              </div>
+              <div className="mt-6">
+                <GoogleBewertungen />
               </div>
             </div>
             <div
@@ -126,7 +130,11 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
           </TextAbschnitt>
         )}
 
-        <AusDemBlog artikel={artikelNachDatum} titel="Ratgeber für KMU" hintergrund="bg-white" />
+        <AusDemBlog
+          artikel={artikelNachDatum.filter((a) => standort.artikel.includes(a.slug))}
+          titel="Ratgeber für KMU"
+          hintergrund="bg-white"
+        />
 
         <Abschluss
           titel="Reden wir über dein Vorhaben"

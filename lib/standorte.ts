@@ -37,6 +37,12 @@ export type Standort = {
   branchen: Branche[]
   /** Die anderen Seiten dieser Art, für die interne Verlinkung. */
   verwandt: string[]
+  /**
+   * Blogartikel (Slugs aus lib/blog.ts), die zum Thema der Seite passen.
+   * Je Seite eine eigene Auswahl: derselbe Block auf allen Landingpages
+   * brächte keinen thematischen Bezug.
+   */
+  artikel: string[]
 }
 
 const ALL: Standort[] = [
@@ -96,6 +102,7 @@ const ALL: Standort[] = [
       },
     ],
     verwandt: ['webagentur-schweiz', 'website-schweiz'],
+    artikel: ['google-unternehmensprofil', 'speisekarte-pdf-google'],
   },
 
   {
@@ -150,6 +157,7 @@ const ALL: Standort[] = [
       },
     ],
     verwandt: ['webagentur-zuerich', 'website-schweiz'],
+    artikel: ['baukasten-oder-eigene-website'],
   },
 
   {
@@ -204,6 +212,7 @@ const ALL: Standort[] = [
       },
     ],
     verwandt: ['webagentur-zuerich', 'webagentur-schweiz'],
+    artikel: ['baukasten-oder-eigene-website', 'speisekarte-pdf-google'],
   },
 ]
 

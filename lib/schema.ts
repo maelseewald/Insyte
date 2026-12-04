@@ -84,11 +84,9 @@ export function firmenSchema() {
     // die vollständige Beschreibung nur auf /team ausgegeben wird.
     founder: { '@type': 'Person', '@id': PERSON_ID, name: 'Mael Seewald' },
     knowsLanguage: ['de-CH', 'en'],
-    /* Der Kartenlink verbindet die Adresse mit Google Maps. Ersetzt kein
-       Business-Profil, hilft aber beim Abgleich der Angaben. */
-    hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      `${BUSINESS.street}, ${BUSINESS.postalCode} ${BUSINESS.city}`,
-    )}`,
+    // Kartenlink und sameAs zeigen auf das Google-Business-Profil: verbindet
+    // Website und Profil für Google als dieselbe Firma.
+    hasMap: BUSINESS.googleProfil,
     image: `${SITE_URL}/opengraph-image`,
     // Rasterbild: Google nimmt für das Logo kein SVG.
     logo: `${SITE_URL}/apple-icon.png`,
@@ -99,7 +97,7 @@ export function firmenSchema() {
       opens: BUSINESS.oeffnungszeiten.von,
       closes: BUSINESS.oeffnungszeiten.bis,
     },
-    sameAs: [...BUSINESS.sameAs],
+    sameAs: [...BUSINESS.sameAs, BUSINESS.googleProfil],
     // Leistungen mit Adresse und Ab-Preis: verbindet die Firma im Datenmodell
     // mit den Leistungsseiten.
     hasOfferCatalog: {
