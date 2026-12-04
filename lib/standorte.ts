@@ -2,25 +2,21 @@
  * Landingpages für Suchbegriffe, die eine eigene Adresse verdienen.
  *
  * Warum getrennt von `lib/leistungen.ts`: Die Leistungsseiten beschreiben,
- * *was* gemacht wird. Diese Seiten beantworten die Frage, *wen* jemand sucht,
- * der «Webagentur Zürich» tippt. Das ist eine andere Suchabsicht und gehört
- * darum auf eine andere URL.
+ * *was* gemacht wird. Diese Seiten beantworten die Frage, *wen* jemand sucht.
+ *
+ * Jeder Suchbegriff hat genau eine Seite (siehe Keyword-Karte in
+ * docs/seo.md). Zwei Seiten für denselben Begriff ranken gegeneinander:
+ *
+ *   «Webagentur Zürich»   → /webagentur-zuerich (Nähe, Kanton Zürich)
+ *   «Webagentur Schweiz»  → /webagentur-schweiz (ortsunabhängig arbeiten)
+ *   «Website Schweiz»     → /website-schweiz (Sprache, Recht, Hosting)
+ *   «Webdesign Zürich»    → /leistungen/webdesign-zuerich
  *
  * ⚠️ WICHTIG bei neuen Seiten: Sie dürfen sich nicht nur durch einen
  * ausgetauschten Ortsnamen unterscheiden. Google wertet solche Seiten als
- * Doorway Pages und filtert sie aus dem Index. Jede Seite hier hat deshalb
- * einen eigenen Blickwinkel:
- *
- *   webagentur-zuerich  → Nähe: Treffen vor Ort, Kanton Zürich
- *   webagentur-schweiz  → Distanz: ortsunabhängig arbeiten, Deutschschweiz
- *   webdesign-zuerich   → Schweizer Besonderheiten: Sprachen, Recht, Hosting
- *
- * Die Seiten sind bewusst schlank: kein FAQ, keine wiederholte
- * Leistungsliste. Beides steht auf /faq und /leistungen und würde hier nur
- * denselben Text ein zweites Mal in den Index bringen.
- *
- * Wer eine vierte Seite anlegt, muss zuerst beantworten können, was auf ihr
- * steht, das auf keiner der anderen steht.
+ * Doorway Pages und filtert sie aus dem Index. Wer eine neue Seite anlegt,
+ * muss zuerst beantworten können, was auf ihr steht, das auf keiner der
+ * anderen steht, und welchen Suchbegriff sie allein bedient.
  */
 
 export type Abschnitt = { titel: string; text: string[] }
@@ -99,7 +95,7 @@ const ALL: Standort[] = [
         text: 'Sport, Musik, Quartier. Meist geht es um Termine, Mitgliederinfos und eine Seite, die auch der nächste Vorstand noch pflegen kann, ohne jemanden fragen zu müssen.',
       },
     ],
-    verwandt: ['webagentur-schweiz', 'webdesign-zuerich'],
+    verwandt: ['webagentur-schweiz', 'website-schweiz'],
   },
 
   {
@@ -153,17 +149,17 @@ const ALL: Standort[] = [
         text: 'Software, die einen Ablauf im Betrieb ablöst, hat mit dem Standort ohnehin nichts zu tun. Hier ist die Distanz kein Thema.',
       },
     ],
-    verwandt: ['webagentur-zuerich', 'webdesign-zuerich'],
+    verwandt: ['webagentur-zuerich', 'website-schweiz'],
   },
 
   {
-    slug: 'webdesign-zuerich',
+    slug: 'website-schweiz',
     karte: 'schweiz',
-    metaTitle: 'Webdesign Zürich: Websites nach Schweizer Vorgaben | Insyte',
+    metaTitle: 'Website für die Schweiz: Sprache, Recht, Hosting | Insyte',
     metaDescription:
-      'Webdesign aus Zürich für KMU: mehrsprachige Seiten, Rechtstexte nach Schweizer Recht, Hosting in der Schweiz, .ch-Domain. Ab CHF 1\'500.',
-    eyebrow: 'Webdesign Zürich',
-    h1: 'Webdesign aus Zürich, gemacht für die Schweiz',
+      'Was eine Website für Schweizer KMU braucht: Schweizer Deutsch, mehrere Sprachen, Rechtstexte nach Schweizer Recht, Hosting in der Schweiz, .ch-Domain.',
+    eyebrow: 'Website Schweiz',
+    h1: 'Websites, gemacht für die Schweiz',
     lead: 'Wir gestalten Websites für Betriebe in Zürich und der ganzen Schweiz. Eine Website für die Schweiz unterscheidet sich von einer für Deutschland an mehr Stellen, als die meisten erwarten. Sprache, Recht, Hosting und Domain gehören dazu, und jede dieser Stellen fällt auf, wenn sie falsch ist.',
     abschnitte: [
       {

@@ -146,7 +146,7 @@ const ALL: Leistung[] = [
     name: 'Webdesign',
     metaTitle: 'Webdesign Zürich: Websites für KMU ab CHF 1\'500 | Insyte',
     metaDescription:
-      'Individuell gestaltete Websites für KMU in Zürich. Kein Baukasten, kein Template, sondern auf deinen Betrieb zugeschnitten. Schnell und auf allen Geräten. Ab CHF 1\'500.',
+      'Webdesign in Zürich für KMU: kein Baukasten, kein Template, sondern auf deinen Betrieb zugeschnitten. Schnell und auf allen Geräten. Ab CHF 1\'500.',
     eyebrow: 'Leistung',
     h1: 'Webdesign in Zürich: Websites, die zu dir passen',
     lead: 'Ein Webauftritt, der aussieht wie dein Betrieb und nicht wie eine Vorlage, die tausend andere auch benutzen. Persönlich zugeschnitten, auf allen Geräten lesbar, in zwei bis vier Wochen online.',
@@ -355,7 +355,7 @@ const ALL: Leistung[] = [
     slug: 'wartung-support',
     bild: '/startseite/leistung-wartung.jpg',
     name: 'Wartung & Support',
-    metaTitle: 'Website-Wartung und Support mit festem Ansprechpartner | Insyte',
+    metaTitle: 'Website-Wartung und Support in Zürich | Insyte',
     metaDescription:
       'Laufende Wartung für Website und Web-Apps: Hosting, Aktualisierungen, Sicherung und eine Stunde Arbeit im Monat. Ab CHF 50 pro Monat.',
     eyebrow: 'Leistung',

@@ -34,11 +34,11 @@ export function generateMetadata({ params }: Props): Metadata {
   const pfad = `/blog/${a.slug}`
 
   return {
-    title: `${a.titel} | Insyte`,
+    title: `${a.metaTitel ?? a.titel} | Insyte`,
     description: a.vorspann,
     alternates: { canonical: url(pfad) },
     openGraph: {
-      title: a.titel,
+      title: a.metaTitel ?? a.titel,
       description: a.vorspann,
       url: url(pfad),
       siteName: 'Insyte',
@@ -107,6 +107,9 @@ export default function BlogArtikel({ params }: Props) {
     headline: a.titel,
     description: a.vorspann,
     datePublished: a.datum,
+    dateModified: a.datum,
+    // Ohne Bild zeigt Google den Artikel nicht als Artikel-Ergebnis mit Foto.
+    image: url(a.bild),
     url: url(pfad),
     inLanguage: 'de-CH',
     // Autor ist die Person (Profil auf /team), Herausgeberin die Firma.

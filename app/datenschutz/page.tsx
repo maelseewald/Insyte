@@ -7,10 +7,11 @@ import TextAbschnitt, { Fliesstext } from '@/components/bausteine/TextAbschnitt'
 
 export const metadata: Metadata = {
   title: 'Datenschutzerklärung von Insyte',
+  description: 'Datenschutzerklärung von Insyte: welche Daten die Website erhebt, wofür und wie lange.',
   // Eigener Canonical, sonst wird der der Startseite geerbt – und mit
   // ihm könnte das noindex unten auf die Startseite durchschlagen.
   alternates: { canonical: url('/datenschutz') },
-  robots: { index: false, follow: false },
+  robots: { index: false, follow: true },
 }
 
 export default function Datenschutz() {

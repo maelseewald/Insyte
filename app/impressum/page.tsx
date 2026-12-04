@@ -7,10 +7,11 @@ import TextAbschnitt, { Fliesstext } from '@/components/bausteine/TextAbschnitt'
 
 export const metadata: Metadata = {
   title: 'Impressum von Insyte',
+  description: 'Impressum von Insyte, Webagentur in Zürich: Anbieter, Adresse und Kontakt.',
   // Eigener Canonical, sonst wird der der Startseite geerbt – und mit
   // ihm könnte das noindex unten auf die Startseite durchschlagen.
   alternates: { canonical: url('/impressum') },
-  robots: { index: false, follow: false },
+  robots: { index: false, follow: true },
 }
 
 export default function Impressum() {

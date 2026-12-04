@@ -3,8 +3,6 @@ import StandortKarte from '@/components/ui/StandortKarte'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { type Standort, standortBySlug } from '@/lib/standorte'
-import { leistungen } from '@/lib/leistungen'
-import { url, SITE_URL } from '@/lib/site'
 import Abschluss from '@/components/bausteine/Abschluss'
 import TextAbschnitt, { Fliesstext } from '@/components/bausteine/TextAbschnitt'
 import ArrowIcon from '@/components/ui/ArrowIcon'
@@ -29,40 +27,10 @@ export default function StandortSeite({ standort }: { standort: Standort }) {
     { name: standort.eyebrow, pfad: pfad },
   ])
 
-  /* Der Angebotskatalog fasst zusammen, was es hier gibt, und verbindet die
-     Landingpage mit den Leistungen. Ohne ihn steht die Seite im Datenmodell
-     allein da, obwohl sie dasselbe Angebot beschreibt. */
-  const katalogSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    '@id': `${SITE_URL}/#organization`,
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: 'Leistungen',
-      itemListElement: leistungen.map((l) => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: l.name,
-          url: url(`/leistungen/${l.slug}`),
-        },
-        ...(l.preisAb !== null
-          ? {
-              priceSpecification: {
-                '@type': 'PriceSpecification',
-                minPrice: l.preisAb,
-                priceCurrency: 'CHF',
-              },
-            }
-          : {}),
-      })),
-    },
-  }
-
   return (
     <>
       <Navbar />
-      <JsonLd daten={[breadcrumbSchema, katalogSchema]} />
+      <JsonLd daten={[breadcrumbSchema]} />
 
       <main>
         {/* Kopf: Text links, rechts die Karte als Platte mit Tiefe. Grün

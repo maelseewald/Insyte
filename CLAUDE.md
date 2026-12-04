@@ -190,6 +190,15 @@ Kundenprojekte, keine erfundenen Zahlen oder Ergebnisse. `liveUrl` zeigt auf
 die echte Domain des Kunden, sobald sie online ist. Bild nach den Bildregeln
 oben: Stimmungsbild, kein Screenshot.
 
+## SEO
+
+Ziel ist Platz 1 bis 3 für «Webagentur Zürich». Jeder Suchbegriff hat genau
+eine Seite: Vor jeder neuen Seite, jedem neuen Artikel und jedem geänderten
+Title die Keyword-Karte in `docs/seo.md` (Teil 1) prüfen und nachführen.
+«Webagentur Zürich» gehört `/webagentur-zuerich`; die Startseite und alle
+anderen Seiten zielen nicht auf diesen Begriff. Umgezogene Seiten bekommen eine 308-Weiterleitung in
+`next.config.mjs`, direkt aufs Ziel.
+
 ## Schriften
 
 Inter Tight (Überschriften), Inter (Text) und JetBrains Mono (Labels) liegen

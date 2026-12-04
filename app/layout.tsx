@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import SmoothScroll from '@/components/layout/SmoothScroll'
-import { SITE_URL, BUSINESS, ORGANISATION_ID, PERSON_ID } from '@/lib/site'
+import JsonLd from '@/components/ui/JsonLd'
+import { firmenSchema } from '@/lib/schema'
+import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
 /* Schriften liegen lokal in app/fonts (lateinischer Zeichensatz von Google
@@ -31,14 +33,20 @@ const jetbrainsMono = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'Webagentur Zürich: Websites, Software und SEO | Insyte',
+  // Bewusst nicht «Webagentur Zürich»: Dieser Begriff gehört
+  // /webagentur-zuerich (Keyword-Karte in docs/seo.md). Zielten beide
+  // darauf, rankten sie gegeneinander.
+  title: 'Websites und Software für KMU aus Zürich | Insyte',
   description:
-    'Insyte ist eine Webagentur aus Zürich für moderne Websites, Webentwicklung und individuelle Softwarelösungen für KMU, Vereine und Unternehmen in der ganzen Schweiz.',
+    'Websites, Web-Apps und individuelle Software für KMU, aus Zürich und mit festem Ansprechpartner. Ab CHF 1\'500, Antwort innerhalb von 24 Stunden.',
   metadataBase: new URL(SITE_URL),
   openGraph: {
-    title: 'Webagentur Zürich: Websites, Software und SEO | Insyte',
+    // Bewusst nicht «Webagentur Zürich»: Dieser Begriff gehört
+  // /webagentur-zuerich (Keyword-Karte in docs/seo.md). Zielten beide
+  // darauf, rankten sie gegeneinander.
+  title: 'Websites und Software für KMU aus Zürich | Insyte',
     description:
-      'Insyte ist eine Webagentur aus Zürich für moderne Websites, Webentwicklung und individuelle Softwarelösungen für KMU, Vereine und Unternehmen.',
+      'Websites, Web-Apps und individuelle Software für KMU, aus Zürich und mit festem Ansprechpartner. Ab CHF 1\'500, Antwort innerhalb von 24 Stunden.',
     url: SITE_URL,
     siteName: 'Insyte',
     locale: 'de_CH',
@@ -51,55 +59,6 @@ export const metadata: Metadata = {
   // dort im Widerspruch zu dem `noindex`, das Next.js dafür selbst setzt.
   // Seiten, die nicht indexiert werden sollen (Impressum, Datenschutz),
   // setzen ihr `robots` weiterhin selbst.
-}
-
-/**
- * Sagt Google explizit, was Insyte ist: ein Dienstleister mit Sitz in Zürich.
- * Ohne das muss die Suchmaschine den lokalen Bezug aus dem Fliesstext raten –
- * mit dem Markup ist er eine Tatsache. Dieselben Daten lesen auch die
- * KI-Suchen (AI Overviews, Perplexity), wenn sie Anbieter zusammenstellen.
- *
- * `@id` verankert die Firma als benannte Entität, auf die andere Schemata
- * (Person auf /team, Projekte) später verweisen können.
- */
-const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  '@id': ORGANISATION_ID,
-  name: BUSINESS.name,
-  legalName: BUSINESS.legalName,
-  url: SITE_URL,
-  email: BUSINESS.email,
-  telephone: BUSINESS.phone,
-  description:
-    'Webagentur in Zürich für KMU in der ganzen Schweiz: Websites, Web-Apps, individuelle Software, Suchmaschinenoptimierung sowie Hosting und Wartung.',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: BUSINESS.street,
-    postalCode: BUSINESS.postalCode,
-    addressLocality: BUSINESS.city,
-    addressRegion: BUSINESS.region,
-    addressCountry: BUSINESS.country,
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: BUSINESS.latitude,
-    longitude: BUSINESS.longitude,
-  },
-  areaServed: { '@type': 'Country', name: 'Schweiz' },
-  // Verweist auf die Person auf /team. Der Name steht trotzdem dabei, weil
-  // die vollständige Beschreibung nur auf /team ausgegeben wird.
-  founder: { '@type': 'Person', '@id': PERSON_ID, name: 'Mael Seewald' },
-  knowsLanguage: ['de-CH', 'en'],
-  /* Der Kartenlink verbindet die Adresse mit Google Maps. Ersetzt kein
-     Business-Profil, hilft aber beim Abgleich der Angaben. */
-  hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${BUSINESS.street}, ${BUSINESS.postalCode} ${BUSINESS.city}`,
-  )}`,
-  image: `${SITE_URL}/opengraph-image`,
-  logo: `${SITE_URL}/icon.svg`,
-  priceRange: 'ab CHF 1500',
-  sameAs: [...BUSINESS.sameAs],
 }
 
 export default function RootLayout({
@@ -115,12 +74,7 @@ export default function RootLayout({
       className={`${interTight.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="flex min-h-svh flex-col bg-sand text-erde font-sans antialiased">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationSchema),
-          }}
-        />
+        <JsonLd daten={[firmenSchema()]} />
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

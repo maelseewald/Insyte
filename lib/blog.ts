@@ -23,6 +23,12 @@ export type Artikel = {
   /** Teil der URL: /blog/<slug>. Nur Kleinbuchstaben, Ziffern und Bindestriche. */
   slug: string
   titel: string
+  /**
+   * Titel für Google, wenn `titel` länger als rund 55 Zeichen ist: Google
+   * schneidet in den Suchergebnissen nach etwa 60 Zeichen ab, «| Insyte»
+   * kommt noch dazu. Ohne Angabe gilt `titel`.
+   */
+  metaTitel?: string
   /** Ein bis zwei Sätze. Steht in der Übersicht und als Meta-Description. */
   vorspann: string
   /** Veröffentlichung, Format YYYY-MM-DD. */
@@ -186,6 +192,7 @@ const artikel: Artikel[] = [
   {
     slug: 'baukasten-oder-eigene-website',
     titel: 'Baukasten oder eigene Website: Was passt zu deinem Betrieb?',
+    metaTitel: 'Baukasten oder eigene Website: Was passt?',
     vorspann:
       'Wix, Squarespace und Co. versprechen eine Website in einem Nachmittag. Manchmal stimmt das sogar. Wann ein Baukasten reicht und wann er dich mehr kostet, als er spart.',
     datum: '2026-11-26',
@@ -254,6 +261,7 @@ const artikel: Artikel[] = [
   {
     slug: 'google-unternehmensprofil',
     titel: 'Das Google-Unternehmensprofil: die unterschätzte Visitenkarte für lokale Betriebe',
+    metaTitel: 'Google-Unternehmensprofil für lokale Betriebe',
     vorspann:
       'Bevor jemand deine Website öffnet, sieht er oft dein Profil auf Google Maps. Es ist kostenlos, schnell eingerichtet und wird trotzdem von vielen Betrieben vernachlässigt.',
     datum: '2026-11-26',

@@ -6,7 +6,7 @@ export const size = vorschauGroesse
 export const contentType = vorschauTyp
 
 export default function Image() {
-  const standort = standortBySlug('webdesign-zuerich')!
+  const standort = standortBySlug('website-schweiz')!
   return vorschaubild({
     stichwort: standort.eyebrow,
     titel: standort.h1,

@@ -1,4 +1,5 @@
-import { SITE_URL, url } from '@/lib/site'
+import { SITE_URL, url, BUSINESS, ORGANISATION_ID, PERSON_ID } from '@/lib/site'
+import { leistungen } from '@/lib/leistungen'
 import type { Frage } from '@/lib/faq'
 
 /**
@@ -34,5 +35,77 @@ export function faqSchema(fragen: Frage[]) {
       name: f.frage,
       acceptedAnswer: { '@type': 'Answer', text: f.antwort },
     })),
+  }
+}
+
+/**
+ * Firma als `ProfessionalService`, auf jeder Seite (app/layout.tsx).
+ * Sagt Google explizit, was Insyte ist: ein Dienstleister mit Sitz in Zürich.
+ * Ohne das muss die Suchmaschine den lokalen Bezug aus dem Fliesstext raten –
+ * mit dem Markup ist er eine Tatsache. Dieselben Daten lesen auch die
+ * KI-Suchen (AI Overviews, Perplexity), wenn sie Anbieter zusammenstellen.
+ *
+ * `@id` verankert die Firma als benannte Entität, auf die andere Schemata
+ * (Person auf /team, Projekte) später verweisen können.
+ */
+export function firmenSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    '@id': ORGANISATION_ID,
+    name: BUSINESS.name,
+    legalName: BUSINESS.legalName,
+    url: SITE_URL,
+    email: BUSINESS.email,
+    telephone: BUSINESS.phone,
+    description:
+      'Webagentur in Zürich für KMU in der ganzen Schweiz: Websites, Web-Apps, individuelle Software, Suchmaschinenoptimierung sowie Hosting und Wartung.',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: BUSINESS.street,
+      postalCode: BUSINESS.postalCode,
+      addressLocality: BUSINESS.city,
+      addressRegion: BUSINESS.region,
+      addressCountry: BUSINESS.country,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: BUSINESS.latitude,
+      longitude: BUSINESS.longitude,
+    },
+    // Einzugsgebiet von nah nach weit: Stadt, Kanton, Land. Für lokale
+    // Suchen («Webagentur Zürich») zählt die Stadt.
+    areaServed: [
+      { '@type': 'City', name: 'Zürich' },
+      { '@type': 'AdministrativeArea', name: 'Kanton Zürich' },
+      { '@type': 'Country', name: 'Schweiz' },
+    ],
+    // Verweist auf die Person auf /team. Der Name steht trotzdem dabei, weil
+    // die vollständige Beschreibung nur auf /team ausgegeben wird.
+    founder: { '@type': 'Person', '@id': PERSON_ID, name: 'Mael Seewald' },
+    knowsLanguage: ['de-CH', 'en'],
+    /* Der Kartenlink verbindet die Adresse mit Google Maps. Ersetzt kein
+       Business-Profil, hilft aber beim Abgleich der Angaben. */
+    hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      `${BUSINESS.street}, ${BUSINESS.postalCode} ${BUSINESS.city}`,
+    )}`,
+    image: `${SITE_URL}/opengraph-image`,
+    // Rasterbild: Google nimmt für das Logo kein SVG.
+    logo: `${SITE_URL}/apple-icon.png`,
+    priceRange: 'ab CHF 1500',
+    sameAs: [...BUSINESS.sameAs],
+    // Leistungen mit Adresse und Ab-Preis: verbindet die Firma im Datenmodell
+    // mit den Leistungsseiten.
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Leistungen',
+      itemListElement: leistungen.map((l) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: l.name, url: url(`/leistungen/${l.slug}`) },
+        ...(l.preisAb !== null
+          ? { priceSpecification: { '@type': 'PriceSpecification', minPrice: l.preisAb, priceCurrency: 'CHF' } }
+          : {}),
+      })),
+    },
   }
 }

@@ -3,16 +3,16 @@ import StandortSeite from '@/components/sections/StandortSeite'
 import { standortBySlug } from '@/lib/standorte'
 import { url } from '@/lib/site'
 
-const standort = standortBySlug('webdesign-zuerich')!
+const standort = standortBySlug('website-schweiz')!
 
 export const metadata: Metadata = {
   title: standort.metaTitle,
   description: standort.metaDescription,
-  alternates: { canonical: url('/webdesign-zuerich') },
+  alternates: { canonical: url('/website-schweiz') },
   openGraph: {
     title: standort.metaTitle,
     description: standort.metaDescription,
-    url: url('/webdesign-zuerich'),
+    url: url('/website-schweiz'),
     siteName: 'Insyte',
     locale: 'de_CH',
     type: 'website',
