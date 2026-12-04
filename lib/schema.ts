@@ -93,6 +93,12 @@ export function firmenSchema() {
     // Rasterbild: Google nimmt für das Logo kein SVG.
     logo: `${SITE_URL}/apple-icon.png`,
     priceRange: 'ab CHF 1500',
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [...BUSINESS.oeffnungszeiten.tage],
+      opens: BUSINESS.oeffnungszeiten.von,
+      closes: BUSINESS.oeffnungszeiten.bis,
+    },
     sameAs: [...BUSINESS.sameAs],
     // Leistungen mit Adresse und Ab-Preis: verbindet die Firma im Datenmodell
     // mit den Leistungsseiten.

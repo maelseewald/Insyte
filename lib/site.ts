@@ -50,6 +50,9 @@ export const BUSINESS = {
      mehr trägt keine zusätzliche Information. */
   latitude: 47.408861,
   longitude: 8.489773,
+  /* Wie im Google-Business-Profil (von Mael bestätigt am 04.12.2026):
+     täglich 07:00 bis 17:00. Änderungen immer an beiden Orten. */
+  oeffnungszeiten: { tage: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], von: '07:00', bis: '17:00' },
   sameAs: [
     'https://www.linkedin.com/company/insyte-ch/',
     'https://www.instagram.com/insyte_ch/',
