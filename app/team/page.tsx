@@ -4,6 +4,7 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Team from '@/components/sections/Team'
 import JsonLd from '@/components/ui/JsonLd'
+import { brotkrumenSchema } from '@/lib/schema'
 
 export const metadata: Metadata = {
   title: 'Über uns: Mael Seewald, Gründer von Insyte',
@@ -61,7 +62,7 @@ export default function TeamPage() {
   return (
     <>
       <Navbar />
-      <JsonLd daten={[personSchema, profilSchema]} />
+      <JsonLd daten={[personSchema, profilSchema, brotkrumenSchema([{ name: 'Über uns', pfad: '/team' }])]} />
       <main>
         <Team />
       </main>
