@@ -19,6 +19,8 @@ import { Fliesstext } from '@/components/bausteine/TextAbschnitt'
 import { brotkrumenSchema } from '@/lib/schema'
 import JsonLd from '@/components/ui/JsonLd'
 import AusDemBlog from '@/components/bausteine/AusDemBlog'
+import LoesungsKarte from '@/components/bausteine/LoesungsKarte'
+import { leistungBySlug } from '@/lib/leistungen'
 
 type Props = { params: { slug: string } }
 
@@ -102,6 +104,9 @@ export default function BlogArtikel({ params }: Props) {
   if (!a) notFound()
 
   const pfad = `/blog/${a.slug}`
+  // Die erste Leistung des Artikels ist die Lösung, die unten verlinkt wird.
+  const loesung = leistungBySlug(a.leistungen[0])
+  if (!loesung) throw new Error(`Artikel ${a.slug}: unbekannte Leistung ${a.leistungen[0]}`)
 
   const artikelSchema = {
     '@context': 'https://schema.org',
@@ -158,6 +163,8 @@ export default function BlogArtikel({ params }: Props) {
                 <BlockAnzeige key={i} block={block} />
               ))}
             </Fliesstext>
+
+            <LoesungsKarte leistung={loesung} />
 
             <Link href="/blog" className="group btn-secondary gap-2 mt-16">
               <ArrowIcon zurueck />

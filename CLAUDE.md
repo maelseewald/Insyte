@@ -33,6 +33,7 @@ components/
     AusDemBlog          Passende Artikel am Seitenende
     Wischliste          Karten auf dem Handy seitlich wischen, mit Punkten
     Ablauf              Nummerierte Schritte mit Foto
+    LoesungsKarte       Passende Leistung am Ende eines Blogartikels
     Abschluss           Dunkles Bildbanner mit Aufforderung, Seitenende
     Einblenden          Einblenden beim Scrollen
   startseite/           Abschnitte, die nur auf der Startseite vorkommen
@@ -200,7 +201,9 @@ Sitemap und Vorschaubild lesen von dort.
   Bild-Prompt liefern.
 - `inhalt`: Blöcke (`absatz`, `zwischentitel`, `liste`, `zitat`), kein
   Markdown. Links im Text als `{ text, href }`, interne Pfade beginnen mit `/`.
-- `leistungen`: **Pflicht**, die Slugs der passenden Leistungsseiten.
+- `leistungen`: **Pflicht**, die Slugs der passenden Leistungsseiten. Die
+  **erste** ist die Lösung zum Problem des Artikels: Sie erscheint am Ende
+  als Karte «Die Lösung» mit Link auf das Angebot. Also bewusst wählen.
   Passt der Artikel zu einer Landingpage, seinen Slug dort unter `artikel`
   in `lib/standorte.ts` eintragen. Dort
   erscheint der Artikel unter «Aus dem Blog» und bekommt so interne Links.

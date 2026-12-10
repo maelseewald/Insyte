@@ -53,6 +53,7 @@ export type Artikel = {
    * Leistungsseiten (Slugs aus lib/leistungen.ts), zu denen der Artikel
    * passt. Dort erscheint er unter «Aus dem Blog» und bekommt so interne
    * Links. Mindestens eine, sonst hängt der Artikel nur an der Übersicht.
+   * Die erste ist die Lösung: Sie steht als Karte am Ende des Artikels.
    */
   leistungen: string[]
   inhalt: Block[]
