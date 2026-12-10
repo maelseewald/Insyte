@@ -191,7 +191,9 @@ Ein neuer Artikel ist ein Eintrag in `lib/blog.ts`. Übersicht, Detailseite,
 Sitemap und Vorschaubild lesen von dort.
 
 - `slug`: Kleinbuchstaben, Ziffern, Bindestriche; wird zu `/blog/<slug>`.
-- `titel`: zielt auf einen Suchbegriff, den ein KMU wirklich eingibt.
+- `titel`: so formuliert, wie jemand sein Problem bei Google eintippt
+  (vorher die Google-Vorschläge prüfen, siehe `docs/seo.md` Teil 3), der
+  Suchbegriff steht vorne. Nicht so, wie wir das Thema nennen würden.
 - `vorspann`: ein bis zwei Sätze, ist zugleich die Meta-Description.
 - `datum`: `YYYY-MM-DD`. `thema`: ein Stichwort (Webdesign, SEO,
   Gastronomie …), erscheint als Pille auf dem Bild.

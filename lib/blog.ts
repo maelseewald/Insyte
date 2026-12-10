@@ -64,7 +64,7 @@ export type Artikel = {
 const artikel: Artikel[] = [
   {
     slug: 'speisekarte-pdf-google',
-    titel: 'Speisekarte auf der Website: PDF kostet dich Gäste',
+    titel: 'Speisekarte online: Warum ein PDF dich Gäste kostet',
     vorspann:
       'Steht deine Speisekarte nur als PDF oder Foto online, findet Google deine Gerichte kaum und Gäste am Handy geben auf. So machst du es besser.',
     datum: '2026-11-30',
@@ -211,10 +211,10 @@ const artikel: Artikel[] = [
   },
   {
     slug: 'baukasten-oder-eigene-website',
-    titel: 'Baukasten oder eigene Website: Was passt zu deinem Betrieb?',
-    metaTitel: 'Baukasten oder eigene Website: Was passt?',
+    titel: 'Website selber machen oder machen lassen? Baukasten und eigene Website im Vergleich',
+    metaTitel: 'Website selber machen oder machen lassen?',
     vorspann:
-      'Wix, Squarespace und Co. versprechen eine Website in einem Nachmittag. Manchmal stimmt das sogar. Wann ein Baukasten reicht und wann er dich mehr kostet, als er spart.',
+      'Wix, Squarespace und Co. versprechen eine Website in einem Nachmittag. Manchmal stimmt das sogar. Wann du deine Website selber machen kannst und wann der Baukasten dich mehr kostet, als er spart.',
     datum: '2026-11-26',
     thema: 'Webdesign',
     bild: '/startseite/blog-baukasten.jpg',
@@ -285,10 +285,10 @@ const artikel: Artikel[] = [
   },
   {
     slug: 'google-unternehmensprofil',
-    titel: 'Das Google-Unternehmensprofil: die unterschätzte Visitenkarte für lokale Betriebe',
-    metaTitel: 'Google-Unternehmensprofil für lokale Betriebe',
+    titel: 'Firma bei Google eintragen: So richtest du dein Unternehmensprofil ein',
+    metaTitel: 'Firma bei Google eintragen: Unternehmensprofil erstellen',
     vorspann:
-      'Bevor jemand deine Website öffnet, sieht er oft dein Profil auf Google Maps. Es ist kostenlos, schnell eingerichtet und wird trotzdem von vielen Betrieben vernachlässigt.',
+      'Bevor jemand deine Website öffnet, sieht er oft dein Profil auf Google Maps. So trägst du deine Firma bei Google ein: kostenlos, schnell eingerichtet und trotzdem von vielen Betrieben vernachlässigt.',
     datum: '2026-11-26',
     thema: 'SEO',
     bild: '/startseite/blog-google-profil.jpg',
@@ -348,7 +348,7 @@ const artikel: Artikel[] = [
   },
   {
     slug: 'website-kosten-schweiz',
-    titel: 'Was kostet eine Website in der Schweiz? Ehrliche Zahlen für KMU',
+    titel: 'Was kostet eine Website in der Schweiz? Einmalige und monatliche Kosten',
     metaTitel: 'Was kostet eine Website in der Schweiz?',
     vorspann:
       'Von ein paar hundert bis zu mehreren zehntausend Franken ist alles möglich. Wovon der Preis abhängt, welche laufenden Kosten dazukommen und was eine Website bei uns kostet.',
@@ -464,7 +464,7 @@ const artikel: Artikel[] = [
   {
     slug: 'website-erneuern',
     titel: 'Website erneuern: Sieben Zeichen, dass deine Seite in die Jahre gekommen ist',
-    metaTitel: 'Website erneuern: Sieben Zeichen, dass es Zeit ist',
+    metaTitel: 'Website erneuern: 7 Zeichen und Checkliste für den Neustart',
     vorspann:
       'Eine Website altert leise. Woran du merkst, dass sie dich Anfragen kostet, und worauf du beim Neustart achten musst, damit deine Plätze bei Google nicht verloren gehen.',
     datum: '2026-12-10',
@@ -541,7 +541,7 @@ const artikel: Artikel[] = [
   },
   {
     slug: 'vereinswebsite',
-    titel: 'Website für Vereine: Was eine gute Vereinsseite braucht',
+    titel: 'Website für Vereine: Was eine gute Vereinshomepage braucht',
     vorspann:
       'Mitglieder, Eltern, Sponsoren und Neue suchen auf der Vereinsseite ganz verschiedene Dinge. Was wirklich draufgehört und wie die Seite aktuell bleibt, auch wenn der Vorstand wechselt.',
     datum: '2026-12-10',

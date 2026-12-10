@@ -25,10 +25,12 @@ allein (Kannibalisierung).
 | Website-Wartung Zürich | `/leistungen/wartung-support` | |
 | Webagentur Schweiz | `/webagentur-schweiz` | ortsunabhängig arbeiten |
 | Website Schweiz (Sprache, Recht, Hosting) | `/website-schweiz` | |
-| Branchenthemen (Speisekarte, Baukasten, Google-Profil) | `/blog/…` | BlogPosting-Schema |
+| Speisekarte online, Speisekarte PDF | `/blog/speisekarte-pdf-google` | BlogPosting-Schema |
+| Website selber machen oder machen lassen, Baukasten | `/blog/baukasten-oder-eigene-website` | |
+| Firma bei Google eintragen, Google-Unternehmensprofil erstellen | `/blog/google-unternehmensprofil` | |
 | Website Kosten Schweiz, Was kostet eine Website | `/blog/website-kosten-schweiz` | Title «Was kostet eine Website in der Schweiz?», Preise aus `lib/leistungen.ts` |
-| Website erneuern, Website-Relaunch | `/blog/website-erneuern` | Title «Website erneuern: …» |
-| Website für Vereine, Vereinswebsite | `/blog/vereinswebsite` | verlinkt das Projekt US Avellino |
+| Website erneuern, Website erneuern lassen | `/blog/website-erneuern` | Title «Website erneuern: …» |
+| Website für Vereine, Vereinshomepage erstellen | `/blog/vereinswebsite` | verlinkt das Projekt US Avellino |
 
 **Umzüge am 03.12.2026** (308-Weiterleitungen in `next.config.mjs`):
 
@@ -93,6 +95,12 @@ Business-Profil aus.
 
 - Neue Seite nur mit eigenem Suchbegriff, der in Teil 1 noch nicht
   vergeben ist. Zuerst die Keyword-Karte ergänzen.
+- **Blogtitel so, wie der Leser sein Problem eintippt**, nicht so, wie wir
+  das Thema nennen würden. Vor dem Titel die Google-Vorschläge prüfen
+  (Suchfeld oder `suggestqueries.google.com`, `hl=de`, `gl=ch`) und den
+  häufigsten passenden Wortlaut an den Anfang von Titel und `metaTitel`
+  setzen. Beispiel: «Firma bei Google eintragen» statt «Das
+  Google-Unternehmensprofil: die unterschätzte Visitenkarte».
 - Keine Seiten, die sich nur durch den Ortsnamen unterscheiden (Doorway
   Pages): Google filtert sie.
 - FAQ-Fragen nur einmal auf der ganzen Website. `/faq` hat die
