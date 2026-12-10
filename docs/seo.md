@@ -26,6 +26,9 @@ allein (Kannibalisierung).
 | Webagentur Schweiz | `/webagentur-schweiz` | ortsunabhängig arbeiten |
 | Website Schweiz (Sprache, Recht, Hosting) | `/website-schweiz` | |
 | Branchenthemen (Speisekarte, Baukasten, Google-Profil) | `/blog/…` | BlogPosting-Schema |
+| Website Kosten Schweiz, Was kostet eine Website | `/blog/website-kosten-schweiz` | Title «Was kostet eine Website in der Schweiz?», Preise aus `lib/leistungen.ts` |
+| Website erneuern, Website-Relaunch | `/blog/website-erneuern` | Title «Website erneuern: …» |
+| Website für Vereine, Vereinswebsite | `/blog/vereinswebsite` | verlinkt das Projekt US Avellino |
 
 **Umzüge am 03.12.2026** (308-Weiterleitungen in `next.config.mjs`):
 

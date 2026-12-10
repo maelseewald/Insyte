@@ -16,7 +16,7 @@ import { artikelNachDatum } from '@/lib/blog'
  * Das wäre bei jedem Build ein neues Datum, und Google lernt, dem Feld
  * nicht zu trauen. Nach einer echten Textänderung hier nachführen.
  */
-const STAND = new Date('2026-12-04')
+const STAND = new Date('2026-12-10')
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const seiten: Array<{

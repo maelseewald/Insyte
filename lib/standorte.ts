@@ -116,7 +116,7 @@ const ALL: Standort[] = [
       },
     ],
     verwandt: ['webagentur-schweiz', 'website-schweiz'],
-    artikel: ['google-unternehmensprofil', 'speisekarte-pdf-google'],
+    artikel: ['website-kosten-schweiz', 'vereinswebsite', 'google-unternehmensprofil'],
     // Verein aus Zürich-Altstetten: die passende Referenz für den Kanton.
     referenz: 'us-avellino-zurigo',
     fragen: [
@@ -197,7 +197,7 @@ const ALL: Standort[] = [
       },
     ],
     verwandt: ['webagentur-zuerich', 'website-schweiz'],
-    artikel: ['baukasten-oder-eigene-website'],
+    artikel: ['website-kosten-schweiz', 'baukasten-oder-eigene-website'],
   },
 
   {
@@ -254,7 +254,7 @@ const ALL: Standort[] = [
       },
     ],
     verwandt: ['webagentur-zuerich', 'webagentur-schweiz'],
-    artikel: ['baukasten-oder-eigene-website', 'speisekarte-pdf-google'],
+    artikel: ['website-erneuern', 'baukasten-oder-eigene-website', 'speisekarte-pdf-google'],
   },
 ]
 
