@@ -78,24 +78,20 @@ const artikel: Artikel[] = [
       },
       {
         typ: 'absatz',
-        text: 'Genau so geht es vielen deiner Gäste. Bei vielen Restaurants, Cafés und Imbissen steht die Speisekarte nur als PDF oder als Foto auf der Website. Das ist schnell gemacht, kostet dich aber Gäste, und zwar an zwei Stellen: bei Google und am Handy. Hier erfährst du, warum das so ist und wie es besser geht.',
+        text: 'So geht es vielen deiner Gäste. Bei vielen Restaurants, Cafés und Imbissen steht die Speisekarte nur als PDF oder als Foto auf der Website. Das ist schnell gemacht, kostet aber Gäste, bei Google und am Handy.',
       },
       { typ: 'zwischentitel', text: 'Was Google von deiner Speisekarte sieht' },
       {
         typ: 'absatz',
-        text: 'Google liest eine Website nicht wie ein Mensch, sondern wertet vor allem ihren Text aus. Wörter wie «Burger», «Cordon bleu» oder «vegan» auf deiner Seite helfen Google zu verstehen, was du anbietest und bei welchen Suchen dein Restaurant passt. Entscheidend ist also, in welcher Form deine Karte online steht.',
-      },
-      {
-        typ: 'liste',
-        punkte: [
-          'Foto der Karte: Für Google ist das in erster Linie ein Bild. Ob die Gerichte darauf erkannt werden, ist nicht verlässlich.',
-          'Eingescanntes PDF: Technisch ebenfalls ein Bild, nur in einer PDF-Hülle. Damit hast du dasselbe Problem.',
-          'PDF aus Word oder einem Grafikprogramm: Hier steckt echter Text drin, und Google kann ihn grundsätzlich lesen. Dazu gleich mehr.',
-        ],
+        text: 'Google wertet vor allem den Text einer Website aus. Wörter wie «Burger», «Cordon bleu» oder «vegan» auf deiner Seite helfen Google zu verstehen, was du anbietest und bei welchen Suchen dein Restaurant passt. Entscheidend ist also, in welcher Form deine Karte online steht.',
       },
       {
         typ: 'absatz',
-        text: 'Ist deine Karte ein Bild, passiert Folgendes: Jemand sucht «Burger Zürich». Du hast drei Burger auf der Karte, aber auf deiner Website steht das Wort «Burger» nirgends als Text. Für Google gibt es damit wenig Grund, dich bei dieser Suche zu zeigen. Der Gast landet beim Lokal zwei Strassen weiter, obwohl er bei dir genau das bekommen hätte, was er sucht.',
+        text: 'Ein Foto der Karte ist für Google in erster Linie ein Bild. Ob die Gerichte darauf erkannt werden, ist nicht verlässlich. Ein eingescanntes PDF ist technisch ebenfalls ein Bild, nur in einer PDF-Hülle. Anders ein PDF, das aus Word oder einem Grafikprogramm exportiert wurde: Darin steckt echter Text, den Google lesen kann.',
+      },
+      {
+        typ: 'absatz',
+        text: 'Angenommen, jemand sucht «Burger Zürich». Du hast drei Burger auf der Karte, aber auf deiner Website steht das Wort «Burger» nirgends als Text. Dann hat Google wenig Grund, dich bei dieser Suche zu zeigen, und der Gast landet beim Lokal zwei Strassen weiter.',
       },
       { typ: 'zwischentitel', text: 'Und wenn mein PDF echten Text enthält?' },
       {
@@ -105,11 +101,11 @@ const artikel: Artikel[] = [
       {
         typ: 'liste',
         punkte: [
-          'Am Handy schlecht lesbar: Ein PDF ist meistens für ein A4-Blatt gestaltet, nicht für einen kleinen Bildschirm.',
-          'Keine Ordnung pro Gericht: Für Google ist das PDF ein langer Textblock. Welcher Preis zu welchem Gericht gehört, ist nicht eindeutig.',
-          'Ein Dokument statt Teil deiner Website: Wer direkt im PDF landet, sieht weder Öffnungszeiten noch Telefonnummer noch einen Knopf zum Reservieren.',
-          'Oft veraltet: Für jede Preisänderung muss jemand das PDF neu erstellen und hochladen. Das bleibt gern liegen.',
-          'Langsam: Grosse PDFs mit Fotos laden unterwegs im Mobilfunknetz spürbar länger als eine normale Seite.',
+          'Ein PDF ist meistens für ein A4-Blatt gestaltet und am Handy schlecht lesbar.',
+          'Für Google ist das PDF ein langer Textblock. Welcher Preis zu welchem Gericht gehört, bleibt unklar.',
+          'Wer direkt im PDF landet, sieht weder Öffnungszeiten noch Telefonnummer noch einen Knopf zum Reservieren.',
+          'Für jede Preisänderung muss jemand das PDF neu erstellen und hochladen. Das bleibt gern liegen.',
+          'Grosse PDFs mit Fotos laden im Mobilfunknetz spürbar länger als eine normale Seite.',
         ],
       },
       {
@@ -129,10 +125,10 @@ const artikel: Artikel[] = [
         typ: 'absatz',
         text: 'Eine Speisekarte als Text passt sich dagegen dem Bildschirm an. Die Schrift ist ohne Zoomen lesbar, und man scrollt einfach von oben nach unten, wie auf jeder anderen Seite auch.',
       },
-      { typ: 'zwischentitel', text: 'Die Lösung: deine Speisekarte als echter Text' },
+      { typ: 'zwischentitel', text: 'Besser: die Karte als Text auf der Website' },
       {
         typ: 'absatz',
-        text: 'Mit «echtem Text» meinen wir: Die Karte ist ein fester Teil deiner Website, genau wie die Öffnungszeiten. Technisch heisst das HTML, das ist die Sprache, aus der Websites bestehen. Jedes Gericht steht mit Namen, kurzer Beschreibung und Preis da, zum Beispiel «Cheeseburger mit Pommes frites, CHF 24.50».',
+        text: 'Die Karte ist dann ein fester Teil deiner Website, genau wie die Öffnungszeiten. Technisch ist das HTML, die Sprache, aus der Websites bestehen. Jedes Gericht steht mit Namen, kurzer Beschreibung und Preis da, zum Beispiel «Cheeseburger mit Pommes frites, CHF 24.50».',
       },
       {
         typ: 'liste',
@@ -153,7 +149,7 @@ const artikel: Artikel[] = [
           '. Dort steht auch, was eine neue Website kostet und wie lange es dauert, bis sie online ist.',
         ],
       },
-      { typ: 'zwischentitel', text: 'Bonus: strukturierte Daten für Google' },
+      { typ: 'zwischentitel', text: 'Strukturierte Daten für Google' },
       {
         typ: 'absatz',
         text: 'Steht die Karte als Text auf der Website, lässt sie sich zusätzlich für Suchmaschinen beschriften. Das nennt sich strukturierte Daten. Dafür gibt es ein gemeinsames Vokabular namens Schema.org, das Google und andere Suchmaschinen verstehen. Im Hintergrund steht dann sinngemäss: Das ist ein Restaurant, das ist seine Speisekarte, das ist ein Gericht und das ist sein Preis.',
@@ -193,13 +189,13 @@ const artikel: Artikel[] = [
         typ: 'absatz',
         text: 'Hast du mehr als einmal «nein» gesagt, lohnt sich ein genauerer Blick.',
       },
-      { typ: 'zwischentitel', text: 'Fazit' },
+      { typ: 'zwischentitel', text: 'Kurz gesagt' },
       {
         typ: 'absatz',
         text: [
           'Ein PDF oder Foto ist der schnellste Weg, die Karte online zu bringen, aber nicht der beste. Als Text auf deiner Website findet Google deine Gerichte, Gäste lesen sie bequem am Handy, und Änderungen sind schnell gemacht. Wenn du wissen willst, wie das bei dir aussehen könnte, ',
           { text: 'melde dich für ein kostenloses Erstgespräch', href: '/kontakt' },
-          '. Wir schauen uns deine aktuelle Karte an und sagen dir ehrlich, was sich lohnt.',
+          '. Wir schauen uns deine aktuelle Karte an und sagen dir, was sich lohnt und was nicht.',
         ],
       },
     ],
@@ -222,7 +218,7 @@ const artikel: Artikel[] = [
     inhalt: [
       {
         typ: 'absatz',
-        text: 'Die Frage kommt in fast jedem Erstgespräch: Warum soll ich für eine Website bezahlen, wenn ich mir bei einem Baukasten selbst eine zusammenklicken kann? Die ehrliche Antwort ist: Manchmal solltest du genau das tun. Und manchmal ist es die teuerste Abkürzung, die du nehmen kannst.',
+        text: 'Die Frage kommt in fast jedem Erstgespräch: Warum soll ich für eine Website bezahlen, wenn ich mir bei einem Baukasten selbst eine zusammenklicken kann? Manchmal ist das die richtige Wahl. Manchmal wird es auf Dauer teurer, als die Website machen zu lassen.',
       },
       { typ: 'zwischentitel', text: 'Wann ein Baukasten völlig reicht' },
       {
@@ -239,7 +235,7 @@ const artikel: Artikel[] = [
       { typ: 'zwischentitel', text: 'Wo die Grenzen liegen' },
       {
         typ: 'absatz',
-        text: 'Die Grenzen zeigen sich meistens nicht am ersten Tag, sondern ein Jahr später. Dann soll plötzlich eine Online-Buchung dazu, ein Kundenbereich oder eine Anbindung an das Programm, mit dem du deine Aufträge verwaltest. Im Baukasten geht das nur, wenn der Anbieter genau diese Funktion anbietet. Gibt es sie nicht, bleibt nur ein Umweg oder ein Neuanfang.',
+        text: 'Die Grenzen zeigen sich meistens erst nach einem Jahr. Dann soll plötzlich eine Online-Buchung dazu, ein Kundenbereich oder eine Anbindung an das Programm, mit dem du deine Aufträge verwaltest. Im Baukasten geht das nur, wenn der Anbieter genau diese Funktion anbietet. Gibt es sie nicht, bleibt nur ein Umweg oder ein Neuanfang.',
       },
       {
         typ: 'absatz',
@@ -247,12 +243,12 @@ const artikel: Artikel[] = [
       },
       {
         typ: 'absatz',
-        text: 'Und schliesslich das Aussehen. Baukästen arbeiten mit Vorlagen. Das ist praktisch, führt aber dazu, dass sich viele Websites zum Verwechseln ähnlich sehen. Wenn du dich in deiner Branche abheben willst, ist eine Vorlage, die tausend andere auch benutzen, ein schwieriger Start.',
+        text: 'Bleibt das Aussehen. Baukästen arbeiten mit Vorlagen. Das ist praktisch, führt aber dazu, dass sich viele Websites zum Verwechseln ähnlich sehen. Wenn du dich in deiner Branche abheben willst, ist eine Vorlage, die tausend andere auch benutzen, ein schwieriger Start.',
       },
       { typ: 'zwischentitel', text: 'Was eine eigene Website anders macht' },
       {
         typ: 'absatz',
-        text: 'Eine individuell gebaute Website startet nicht bei einer Vorlage, sondern bei deinem Betrieb. Was sollen Besucher als Erstes sehen? Was sollen sie tun, eine Anfrage schicken, anrufen, einen Termin buchen? Daraus entstehen Aufbau und Gestaltung, nicht umgekehrt.',
+        text: 'Bei einer eigenen Website steht am Anfang dein Betrieb. Was sollen Besucher als Erstes sehen? Was sollen sie tun, eine Anfrage schicken, anrufen, einen Termin buchen? Daraus ergeben sich Aufbau und Gestaltung.',
       },
       {
         typ: 'liste',
@@ -263,22 +259,18 @@ const artikel: Artikel[] = [
           'Du bist nicht an die Preispolitik einer einzelnen Plattform gebunden.',
         ],
       },
-      { typ: 'zwischentitel', text: 'Die Kosten ehrlich verglichen' },
+      { typ: 'zwischentitel', text: 'Die Kosten im Vergleich' },
       {
         typ: 'absatz',
         text: 'Auf den ersten Blick ist der Baukasten günstiger, und das stimmt auch. Fair vergleichen lässt es sich aber nur, wenn man alles einrechnet: das monatliche Abo über mehrere Jahre, kostenpflichtige Zusatzfunktionen und vor allem die eigene Zeit. Wer abends Stunden damit verbringt, Abstände zu verschieben, bezahlt mit Zeit, die im eigenen Betrieb fehlt.',
-      },
-      {
-        typ: 'zitat',
-        text: 'Die günstigste Website ist die, die du nicht nach zwei Jahren neu bauen musst.',
       },
       { typ: 'zwischentitel', text: 'Unsere Empfehlung' },
       {
         typ: 'absatz',
         text: [
-          'Wenn du eine einfache Visitenkarte brauchst und gern selbst Hand anlegst: Nimm einen Baukasten, das ist eine vernünftige Entscheidung. Wenn deine Website Kunden gewinnen soll, mit deinem Betrieb wachsen muss oder mehr können soll als informieren, lohnt sich ',
+          'Brauchst du eine einfache Visitenkarte und machst gern selbst etwas daran, nimm einen Baukasten. Wenn deine Website Kunden gewinnen soll, mit deinem Betrieb wachsen muss oder mehr können soll als informieren, lohnt sich ',
           { text: 'eine eigene Lösung', href: '/leistungen/webdesign-zuerich' },
-          '. Im Zweifel hilft ein kurzes Gespräch, in dem wir ehrlich sagen, welcher Weg für dich mehr Sinn ergibt.',
+          '. Bist du unsicher, erzähl uns im Erstgespräch, was die Website können soll. Wenn ein Baukasten reicht, sagen wir dir das auch.',
         ],
       },
     ],
@@ -306,38 +298,45 @@ const artikel: Artikel[] = [
       { typ: 'zwischentitel', text: 'Warum es so viel bringt' },
       {
         typ: 'absatz',
-        text: 'Viele Suchen haben einen lokalen Bezug. Wer einen Handwerker, ein Restaurant oder eine Praxis sucht, will etwas in der Nähe. Genau für diese Suchen zeigt Google das Profil prominent an, oft sogar mit Route, Anruf-Knopf und Bewertungen auf einen Blick. Ein gepflegtes Profil wirkt vertrauenswürdig. Ein leeres oder veraltetes Profil wirkt, als gäbe es den Betrieb nicht mehr.',
+        text: 'Viele Suchen haben einen lokalen Bezug. Wer einen Handwerker, ein Restaurant oder eine Praxis sucht, will etwas in der Nähe. Bei diesen Suchen zeigt Google das Profil weit oben an, oft sogar mit Route, Anruf-Knopf und Bewertungen auf einen Blick. Ein gepflegtes Profil wirkt vertrauenswürdig. Ein leeres oder veraltetes Profil wirkt, als gäbe es den Betrieb nicht mehr.',
       },
-      { typ: 'zwischentitel', text: 'Die fünf Dinge, die zählen' },
+      { typ: 'zwischentitel', text: 'Was im Profil stimmen muss' },
       {
         typ: 'liste',
         punkte: [
-          'Vollständige Angaben: Name, Adresse und Telefonnummer genau so, wie sie auch auf deiner Website stehen.',
-          'Die passende Hauptkategorie: Sie entscheidet mit, bei welchen Suchen du überhaupt erscheinst.',
+          'Name, Adresse und Telefonnummer genau so, wie sie auf deiner Website stehen.',
+          'Die passende Hauptkategorie. Sie entscheidet mit, bei welchen Suchen du überhaupt erscheinst.',
           'Aktuelle Öffnungszeiten, auch Feiertage und Betriebsferien.',
-          'Echte Fotos: Räume, Team, Arbeit. Keine Bilder aus der Fotodatenbank.',
+          'Echte Fotos von Räumen, Team und Arbeit, keine Bilder aus der Fotodatenbank.',
           'Ein Link auf deine Website, damit aus Interesse eine Anfrage werden kann.',
         ],
       },
-      { typ: 'zwischentitel', text: 'Bewertungen: bitten statt hoffen' },
+      { typ: 'zwischentitel', text: 'Um Bewertungen bitten' },
       {
         typ: 'absatz',
-        text: 'Bewertungen sind für viele Suchende der wichtigste Teil des Profils. Zufriedene Kunden schreiben aber selten von sich aus. Frag nach einem gelungenen Auftrag einfach nach, zum Beispiel mit einem direkten Link zur Bewertung. Und antworte auf Bewertungen, auch auf kritische. Eine ruhige, sachliche Antwort auf eine schlechte Bewertung zeigt mehr Professionalität als zehn Sterne ohne Reaktion.',
-      },
-      {
-        typ: 'zitat',
-        text: 'Ein gepflegtes Profil kostet ein paar Minuten im Monat. Ein vergessenes kostet Kunden, die du nie zu Gesicht bekommst.',
+        text: 'Bewertungen sind für viele Suchende der wichtigste Teil des Profils. Zufriedene Kunden schreiben aber selten von sich aus. Frag nach einem gelungenen Auftrag einfach nach, zum Beispiel mit einem direkten Link zur Bewertung. Und antworte auf Bewertungen, auch auf kritische. Eine ruhige, sachliche Antwort auf eine schlechte Bewertung wirkt professioneller als gar keine.',
       },
       { typ: 'zwischentitel', text: 'Profil und Website gehören zusammen' },
       {
         typ: 'absatz',
         text: 'Das Profil ersetzt keine Website, es führt zu ihr. Wer auf «Website» tippt, will mehr wissen: Angebot, Preise, Referenzen. Wenn dort dieselben Angaben stehen wie im Profil und die Seite auf dem Handy schnell lädt, passt das Bild zusammen. Widersprüche, etwa eine alte Adresse auf der Website, verunsichern Besucher und können auch Google verwirren.',
       },
-      { typ: 'zwischentitel', text: 'So fängst du an' },
+      { typ: 'zwischentitel', text: 'Firma bei Google eintragen: Schritt für Schritt' },
+      {
+        typ: 'liste',
+        punkte: [
+          'Öffne business.google.com und melde dich mit einem Google-Konto an.',
+          'Such nach dem Namen deines Betriebs. Gibt es schon einen Eintrag, den jemand anderes angelegt hat, forderst du dort den Zugriff an, statt einen zweiten zu erstellen.',
+          'Wähle die Hauptkategorie, die dein Geschäft am genausten beschreibt, zum Beispiel «Coiffeur» oder «Sanitärinstallateur».',
+          'Gib die Adresse an. Empfängst du keine Kundschaft vor Ort, blendest du sie aus und gibst stattdessen ein Einzugsgebiet an.',
+          'Ergänze Telefonnummer und Website und schliesse die Bestätigung ab, die Google verlangt.',
+          'Sobald das Profil bestätigt ist, kommen Öffnungszeiten, Fotos und eine kurze Beschreibung dazu.',
+        ],
+      },
       {
         typ: 'absatz',
         text: [
-          'Such zuerst nach deinem Betrieb auf Google Maps. Oft existiert schon ein Eintrag, den jemand anderes angelegt hat. Dann kannst du ihn übernehmen, statt einen neuen zu erstellen. Fülle danach alle Angaben aus, lade ein paar gute Fotos hoch und nimm dir vor, das Profil einmal im Monat kurz anzuschauen. Wenn du dabei Unterstützung willst, helfen wir dir ',
+          'Danach reicht es, das Profil einmal im Monat kurz anzuschauen. Wenn du dabei Unterstützung willst, helfen wir dir ',
           { text: 'als Webagentur in Zürich', href: '/webagentur-zuerich' },
           ' gern, ',
           { text: 'das Profil sauber aufzusetzen', href: '/leistungen/seo-zuerich' },
@@ -360,15 +359,15 @@ const artikel: Artikel[] = [
     inhalt: [
       {
         typ: 'absatz',
-        text: '«Was kostet eine Website?» ist ein bisschen wie «Was kostet ein Auto?». Die ehrliche Antwort lautet: Es kommt darauf an. Das hilft dir allerdings wenig, wenn du ein Budget planen musst. Deshalb zeigen wir hier, in welchem Rahmen sich die Preise in der Schweiz bewegen, was den Preis treibt und welche Kosten nach dem Start noch dazukommen. Am Schluss nennen wir auch unsere eigenen Preise, damit du einen konkreten Anhaltspunkt hast.',
+        text: '«Was kostet eine Website?» ist ein bisschen wie «Was kostet ein Auto?»: Es kommt darauf an. Für ein Budget hilft dir das wenig. Hier steht deshalb, in welchem Rahmen sich die Preise in der Schweiz bewegen, was den Preis treibt und welche Kosten nach dem Start dazukommen. Unsere eigenen Preise stehen weiter unten.',
       },
       { typ: 'zwischentitel', text: 'Drei Wege zur Website und was sie ungefähr kosten' },
       {
         typ: 'liste',
         punkte: [
-          'Baukasten, selbst gemacht: Anbieter wie Wix, Squarespace oder Jimdo kosten meist einen zweistelligen Betrag pro Monat. Der grösste Posten ist aber deine eigene Zeit für Aufbau, Texte und Pflege.',
-          'Freelancer oder kleine Agentur: Eine Firmenwebsite mit einigen Seiten liegt in der Schweiz meist im tiefen bis mittleren vierstelligen Bereich, je nach Umfang und Anspruch.',
-          'Grössere Agentur: Mit Workshops, Konzept, Fotoshooting und vielen Unterseiten ist man schnell im fünfstelligen Bereich. Das kann sich lohnen, ist für die meisten KMU aber mehr als nötig.',
+          'Mit einem Baukasten wie Wix, Squarespace oder Jimdo zahlst du meist einen zweistelligen Betrag pro Monat. Der grösste Posten ist aber deine eigene Zeit für Aufbau, Texte und Pflege.',
+          'Bei einem Freelancer oder einer kleinen Agentur liegt eine Firmenwebsite mit einigen Seiten in der Schweiz meist im tiefen bis mittleren vierstelligen Bereich, je nach Umfang und Anspruch.',
+          'Eine grössere Agentur mit Workshops, Konzept, Fotoshooting und vielen Unterseiten landet schnell im fünfstelligen Bereich. Das kann sich lohnen, für die meisten KMU ist es mehr als nötig.',
         ],
       },
       {
@@ -392,7 +391,7 @@ const artikel: Artikel[] = [
       },
       {
         typ: 'absatz',
-        text: 'Der am meisten unterschätzte Punkt sind die Inhalte. Viele Projekte verzögern sich nicht wegen der Technik, sondern weil Texte fehlen oder niemand weiss, welche Fotos verwendet werden dürfen. Wer das früh klärt, spart Zeit und Geld.',
+        text: 'Der am meisten unterschätzte Punkt sind die Inhalte. Viele Projekte verzögern sich, weil Texte fehlen oder niemand weiss, welche Fotos verwendet werden dürfen. An der Technik liegt es selten. Wer das früh klärt, spart Zeit und Geld.',
       },
       { typ: 'zwischentitel', text: 'Die laufenden Kosten, die oft vergessen gehen' },
       {
@@ -420,15 +419,11 @@ const artikel: Artikel[] = [
           'Es steht drin, welche Rechte du an Website und Inhalten bekommst.',
         ],
       },
-      {
-        typ: 'zitat',
-        text: 'Teuer ist nicht die Website mit dem höchsten Preis, sondern die, die keine Anfragen bringt.',
-      },
       { typ: 'zwischentitel', text: 'Was eine Website bei uns kostet' },
       {
         typ: 'absatz',
         text: [
-          `Damit du nicht nur Bandbreiten bekommst: Eine individuell gestaltete Website mit drei bis fünf Seiten beginnt bei uns bei ${preis('webdesign-zuerich')}, einmalig. Alles dazu steht auf der Seite `,
+          `Eine individuell gestaltete Website mit drei bis fünf Seiten kostet bei uns ab ${preis('webdesign-zuerich')}, einmalig. Alles dazu steht auf der Seite `,
           { text: 'Webdesign in Zürich', href: '/leistungen/webdesign-zuerich' },
           '. Was es bei dir genau kostet, hängt am Umfang. Das klären wir im Erstgespräch, bevor du etwas unterschreibst.',
         ],
@@ -449,10 +444,10 @@ const artikel: Artikel[] = [
           `. Dort beginnen die Preise bei ${preis('webentwicklung')}, mit einer Offerte zum Festpreis nach dem Erstgespräch.`,
         ],
       },
-      { typ: 'zwischentitel', text: 'Fazit' },
+      { typ: 'zwischentitel', text: 'Worauf es beim Vergleichen ankommt' },
       {
         typ: 'absatz',
-        text: 'Eine gute Website für ein KMU muss kein Vermögen kosten. Wichtiger als der tiefste Preis ist, dass Umfang, laufende Kosten und Rechte von Anfang an klar sind. Dann gibt es nach dem Start keine Überraschungen, und die Website kann tun, wofür du sie bezahlt hast: dir Kunden bringen.',
+        text: 'Der tiefste Preis ist selten das beste Kriterium. Wichtiger ist, dass Umfang, laufende Kosten und Rechte vor dem Start schriftlich feststehen. Dann gibt es danach keine Überraschungen.',
       },
     ],
     abschluss: {
@@ -492,7 +487,7 @@ const artikel: Artikel[] = [
       },
       {
         typ: 'absatz',
-        text: 'Ein einzelnes Zeichen ist noch kein Grund für eine neue Website. Treffen drei oder mehr zu, kostet dich die alte Seite wahrscheinlich mehr, als eine neue kosten würde. Nur siehst du diese Kosten nicht auf einer Rechnung, sondern in Anfragen, die nie ankommen.',
+        text: 'Ein einzelnes Zeichen ist noch kein Grund für eine neue Website. Treffen drei oder mehr zu, kostet dich die alte Seite wahrscheinlich mehr, als eine neue kosten würde. Nur stehen diese Kosten auf keiner Rechnung. Sie zeigen sich in Anfragen, die nie ankommen.',
       },
       { typ: 'zwischentitel', text: 'Auffrischen oder neu bauen?' },
       {
@@ -507,7 +502,7 @@ const artikel: Artikel[] = [
       {
         typ: 'absatz',
         text: [
-          'Die Lösung heisst Weiterleitung: Jede alte Adresse zeigt dauerhaft auf die passende neue Seite. Für Besucher passiert das unsichtbar, und Google überträgt den Wert der alten Seite auf die neue. Mehr dazu, wie Websites bei Google gut dastehen, findest du auf unserer Seite zu ',
+          'Dagegen helfen Weiterleitungen: Jede alte Adresse zeigt dauerhaft auf die passende neue Seite. Für Besucher passiert das unsichtbar, und Google überträgt den Wert der alten Seite auf die neue. Mehr dazu, wie Websites bei Google gut dastehen, findest du auf unserer Seite zu ',
           { text: 'SEO in Zürich', href: '/leistungen/seo-zuerich' },
           '.',
         ],
@@ -524,17 +519,13 @@ const artikel: Artikel[] = [
           'In den ersten Wochen nach dem Start beobachten, ob Fehlerseiten oder Einbrüche auftauchen.',
         ],
       },
-      {
-        typ: 'zitat',
-        text: 'Eine neue Website soll dort weitermachen, wo die alte gut war, und nicht bei null anfangen.',
-      },
       { typ: 'zwischentitel', text: 'So machen wir es' },
       {
         typ: 'absatz',
         text: [
           'Wenn wir deine ',
           { text: 'neue Website gestalten', href: '/leistungen/webdesign-zuerich' },
-          ', richten wir die Weiterleitungen von deiner alten Website gleich mit ein. In der Regel ist die neue Seite in zwei bis vier Wochen online. Bist du unsicher, ob sich ein Neustart lohnt, schauen wir uns deine aktuelle Website im Erstgespräch an und sagen dir ehrlich, ob Auffrischen reicht.',
+          ', richten wir die Weiterleitungen von deiner alten Website gleich mit ein. In der Regel ist die neue Seite in zwei bis vier Wochen online. Bist du unsicher, ob sich ein Neustart lohnt, schauen wir uns deine aktuelle Website im Erstgespräch an und sagen dir, ob eine Auffrischung reicht.',
         ],
       },
     ],
@@ -543,7 +534,7 @@ const artikel: Artikel[] = [
     slug: 'vereinswebsite',
     titel: 'Website für Vereine: Was eine gute Vereinshomepage braucht',
     vorspann:
-      'Mitglieder, Eltern, Sponsoren und Neue suchen auf der Vereinsseite ganz verschiedene Dinge. Was wirklich draufgehört und wie die Seite aktuell bleibt, auch wenn der Vorstand wechselt.',
+      'Mitglieder, Eltern, Sponsoren und Neue suchen auf der Vereinsseite ganz verschiedene Dinge. Was auf die Seite gehört und wie sie aktuell bleibt, auch wenn der Vorstand wechselt.',
     datum: '2026-12-10',
     thema: 'Vereine',
     // Foto: Abigail Keenan auf Unsplash (8-s5QuUBtyM), Unsplash-Lizenz.
@@ -556,7 +547,7 @@ const artikel: Artikel[] = [
       },
       {
         typ: 'absatz',
-        text: 'Dabei ist die Website für einen Verein wichtiger, als viele denken. Wer neu in ein Quartier zieht und für sich oder sein Kind einen Verein sucht, sucht zuerst im Internet. Was er dort findet, entscheidet mit, ob er zum Schnuppertraining kommt.',
+        text: 'Wer neu in ein Quartier zieht und für sich oder sein Kind einen Verein sucht, sucht zuerst im Internet. Was er dort findet, entscheidet mit, ob er zum Schnuppertraining kommt.',
       },
       { typ: 'zwischentitel', text: 'Wer deine Vereinsseite besucht' },
       {
@@ -578,7 +569,7 @@ const artikel: Artikel[] = [
           'Sponsoren mit Logo und Link. Das ist für sie ein echter Gegenwert und ein Argument bei der nächsten Anfrage.',
           'Vorstand und Kontakt mit Funktion, damit Anfragen bei der richtigen Person landen.',
           'Mitgliederbeiträge und Statuten. Hier ist ein PDF zum Herunterladen völlig in Ordnung.',
-          'Fotos von Training, Spielen und Anlässen. Nichts zeigt besser, wie es im Verein zugeht.',
+          'Fotos von Training, Spielen und Anlässen. Sie zeigen, wie es im Verein zugeht.',
         ],
       },
       {
@@ -589,7 +580,7 @@ const artikel: Artikel[] = [
           '. Für Trainingspläne gilt dasselbe.',
         ],
       },
-      { typ: 'zwischentitel', text: 'Mehrsprachig: in der Schweiz oft ein Muss' },
+      { typ: 'zwischentitel', text: 'Mehrere Sprachen' },
       {
         typ: 'absatz',
         text: 'Viele Vereine in der Schweiz sind mehrsprachig, sei es wegen der Landessprachen oder weil sie von einer Gemeinschaft gegründet wurden, die eine eigene Sprache mitgebracht hat. Dann sollte auch die Website beide Sprachen sprechen. Wichtig ist, dass jede Sprache eine eigene, vollständige Fassung bekommt und nicht nur ein paar übersetzte Sätze.',
