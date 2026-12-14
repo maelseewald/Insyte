@@ -80,7 +80,7 @@ export default function Footer() {
                 aria-hidden="true"
               >
                 <circle cx="11" cy="11" r="9.5" stroke="white" strokeWidth="2.2" />
-                <circle cx="11" cy="11" r="3.5" fill="#2E7D4F" />
+                <circle cx="11" cy="11" r="3.5" fill="#26776A" />
               </svg>
               <span className="font-display font-bold text-h3 text-white">
                 insyte<span className="text-gruen">.</span>

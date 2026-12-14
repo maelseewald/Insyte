@@ -23,10 +23,10 @@ const FARBEN = {
     hauptlink: 'text-wald hover:text-gruen',
     nebenlink: 'text-erde/80 hover:text-wald',
     bild: 'bg-white ring-leinen',
-    raster: 'bg-[radial-gradient(rgba(26,38,22,0.12)_1px,transparent_1px)]',
+    raster: 'bg-[radial-gradient(rgba(18,24,22,0.12)_1px,transparent_1px)]',
     platzhalter: 'text-wald/80',
     schatten:
-      'shadow-[0_24px_48px_-24px_rgba(26,38,22,0.3)] group-hover:shadow-[0_36px_64px_-24px_rgba(26,38,22,0.4)]',
+      'shadow-[0_24px_48px_-24px_rgba(18,24,22,0.3)] group-hover:shadow-[0_36px_64px_-24px_rgba(18,24,22,0.4)]',
   },
   dunkel: {
     linie: 'border-white/10',

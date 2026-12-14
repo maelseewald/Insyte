@@ -75,7 +75,7 @@ export default function StandortKarte({ karte }: { karte: 'schweiz' | 'zuerich' 
           nicht mit dem SVG skaliert. Position in Prozent der Kartenfläche. */}
       <figcaption
         aria-hidden="true"
-        className="absolute flex -translate-x-1/2 -translate-y-[calc(100%+18px)] items-center gap-2 whitespace-nowrap rounded-full bg-white px-3.5 py-2 shadow-[0_16px_32px_-12px_rgba(26,38,22,0.45)] ring-1 ring-leinen"
+        className="absolute flex -translate-x-1/2 -translate-y-[calc(100%+18px)] items-center gap-2 whitespace-nowrap rounded-full bg-white px-3.5 py-2 shadow-[0_16px_32px_-12px_rgba(18,24,22,0.45)] ring-1 ring-leinen"
         style={{
           left: `${((mx + 20) / (k.breite + 40)) * 100}%`,
           top: `${((my + 20) / (k.hoehe + kante * 2 + 60)) * 100}%`,

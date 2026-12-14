@@ -38,9 +38,9 @@ html.lenis body {
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-full
            bg-gruen px-7 py-3.5 text-sm font-medium text-white
-           shadow-[0_8px_20px_-10px_rgba(46,125,79,0.7)]
+           shadow-[0_8px_20px_-10px_rgba(38,119,106,0.7)]
            transition-[background-color,box-shadow] duration-200 ease-out
-           hover:bg-gruen-dunkel hover:shadow-[0_10px_24px_-10px_rgba(46,125,79,0.85)]
+           hover:bg-gruen-dunkel hover:shadow-[0_10px_24px_-10px_rgba(38,119,106,0.85)]
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen focus-visible:ring-offset-2 focus-visible:ring-offset-sand;
   }
 
@@ -127,14 +127,14 @@ html.lenis body {
   inset: -10%;
   background-image:
     radial-gradient(ellipse 34% 95% at 82% -25%,
-      rgba(214, 237, 224, 0.04) 0 82.6%,
-      rgba(214, 237, 224, 0.14) 83%,
-      rgba(214, 237, 224, 0.04) 85.5%,
+      rgba(221,242,234, 0.04) 0 82.6%,
+      rgba(221,242,234, 0.14) 83%,
+      rgba(221,242,234, 0.04) 85.5%,
       transparent 96%),
     radial-gradient(ellipse 90% 140% at 78% 215%,
-      rgba(214, 237, 224, 0.02) 0 99.3%,
-      rgba(214, 237, 224, 0.09) 99.6%,
-      rgba(214, 237, 224, 0.035) 101.5%,
+      rgba(221,242,234, 0.02) 0 99.3%,
+      rgba(221,242,234, 0.09) 99.6%,
+      rgba(221,242,234, 0.035) 101.5%,
       transparent 109%),
     radial-gradient(ellipse 95% 85% at 50% 50%,
       transparent 60%,

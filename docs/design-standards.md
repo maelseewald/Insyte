@@ -14,10 +14,10 @@ Hex-Werte direkt im Markup.
 
 | Token    | Hex       | Verwendung |
 |----------|-----------|------------|
-| `wald`   | `#1A2616` | Headlines, Logo-Wort, dunkle Buttons |
+| `wald`   | `#121816` | Headlines, Logo-Wort, dunkle Buttons |
 | `nacht`  | `#0C1411` | Dunkle Flächen: Hero, Kontakt-Sektion, Abschluss-CTA, Footer |
-| `gruen`  | `#2E7D4F` | Primär-Akzent – Buttons, Icons, Links, Fokus-Ring |
-| `salbei` | `#D6EDE0` | Icon-Hintergründe (Kreise/Kacheln), Tag-Pills |
+| `gruen`  | `#26776A` | Primär-Akzent – Buttons, Icons, Links, Fokus-Ring |
+| `salbei` | `#DDF2EA` | Icon-Hintergründe (Kreise/Kacheln), Tag-Pills |
 | `sand`   | `#F6F3EE` | Seiten-Hintergrund (nicht reinweiss!), Hero |
 | `erde`   | `#4A4438` | Fliesstext |
 | `leinen` | `#DDD8CF` | Rahmen, Trennlinien, Divider |
@@ -114,7 +114,7 @@ nachrückt.
 ## 5. Karten & Oberflächen
 
 - Karte: `bg-white border border-leinen rounded-xl`.
-- Icon-Container: `h-12 w-12 rounded-full bg-salbei`, Icon-Stroke `#2E7D4F` (`gruen`).
+- Icon-Container: `h-12 w-12 rounded-full bg-salbei`, Icon-Stroke `#26776A` (`gruen`).
 - Tag-Pill: `bg-salbei text-gruen`.
 - **Hover:** dezent – Rahmen nach `border-gruen/30`, kleine Anhebung.
 - **Keine** starken Schlagschatten, **keine** Verläufe in UI-Flächen
@@ -125,7 +125,7 @@ nachrückt.
 ## 6. Icons
 
 - Inline-SVG, `viewBox="0 0 24 24"`, `fill="none"`.
-- `stroke="#2E7D4F"`, `strokeWidth="1.7"`, `strokeLinecap/Linejoin="round"`.
+- `stroke="#26776A"`, `strokeWidth="1.7"`, `strokeLinecap/Linejoin="round"`.
 - Grösse 22–26px.
 - **Immer** `aria-hidden="true"`.
 - Logo: konzentrischer Ring (`gruen`) + Punkt; Wortmarke `insyte` mit `gruen` Punkt,

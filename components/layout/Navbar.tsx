@@ -66,7 +66,7 @@ export default function Navbar() {
 
   const flaeche = overDarkHero
     ? 'bg-nacht/80 border-sand/10 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.7)]'
-    : 'bg-sand/90 border-leinen shadow-[0_18px_40px_-24px_rgba(26,38,22,0.45)]'
+    : 'bg-sand/90 border-leinen shadow-[0_18px_40px_-24px_rgba(18,24,22,0.45)]'
   // Bei offenem Menü trägt die Kopfzeile selbst die Fläche (siehe unten),
   // die Leiste darin bleibt durchsichtig.
   const mitFlaeche = scrolled && !menuOpen
@@ -104,8 +104,8 @@ export default function Navbar() {
             aria-hidden="true"
             className="transition-transform duration-500 ease-out group-hover:rotate-180"
           >
-            <circle cx="11" cy="11" r="9.5" stroke="#2E7D4F" strokeWidth="2.2" />
-            <circle cx="11" cy="11" r="3.5" fill="#2E7D4F" />
+            <circle cx="11" cy="11" r="9.5" stroke="#26776A" strokeWidth="2.2" />
+            <circle cx="11" cy="11" r="3.5" fill="#26776A" />
           </svg>
           <span
             className={`font-display font-bold text-h4 leading-none transition-colors duration-300 ${

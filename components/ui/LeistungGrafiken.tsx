@@ -30,7 +30,7 @@ function Fenster({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-24px_rgba(26,38,22,0.35)] ring-1 ring-leinen ${className}`}
+      className={`overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-24px_rgba(18,24,22,0.35)] ring-1 ring-leinen ${className}`}
     >
       <div className="flex items-center gap-1.5 border-b border-leinen px-4 py-2.5">
         <span className="h-2 w-2 rounded-full bg-leinen" />
@@ -45,7 +45,7 @@ function Fenster({
 function HakenPunkt() {
   return (
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-salbei">
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1A2616" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#121816" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="20 6 9 17 4 12" />
       </svg>
     </span>
@@ -84,7 +84,7 @@ function Webdesign() {
         </div>
       </Fenster>
       {/* Handy davor: dieselbe Seite, schmal */}
-      <div className="absolute bottom-0 right-0 w-[34%] rotate-[4deg] rounded-[1.4rem] bg-wald p-1.5 shadow-[0_24px_40px_-16px_rgba(26,38,22,0.5)]">
+      <div className="absolute bottom-0 right-0 w-[34%] rotate-[4deg] rounded-[1.4rem] bg-wald p-1.5 shadow-[0_24px_40px_-16px_rgba(18,24,22,0.5)]">
         <div className="flex aspect-[9/17] flex-col gap-2 rounded-[1.1rem] bg-white p-3 pt-5">
           <span className="block h-3 w-[85%] rounded-sm bg-wald/80" />
           <span className="block h-3 w-[60%] rounded-sm bg-wald/80" />
@@ -129,7 +129,7 @@ function Webentwicklung() {
           </div>
         </div>
       </Fenster>
-      <div className="absolute bottom-0 left-0 w-[42%] -rotate-[3deg] rounded-xl bg-white p-4 shadow-[0_24px_40px_-16px_rgba(26,38,22,0.45)] ring-1 ring-leinen">
+      <div className="absolute bottom-0 left-0 w-[42%] -rotate-[3deg] rounded-xl bg-white p-4 shadow-[0_24px_40px_-16px_rgba(18,24,22,0.45)] ring-1 ring-leinen">
         <span className="block h-3 w-16 rounded-sm bg-wald/70" />
         <span className="mt-4 block h-7 rounded-md ring-1 ring-leinen" />
         <span className="mt-2 block h-7 rounded-md ring-1 ring-leinen" />
@@ -161,7 +161,7 @@ function Software() {
         </div>
       </div>
       {/* Vorne: dasselbe als Werkzeug */}
-      <div className="absolute -bottom-6 right-0 w-[62%] rotate-[3deg] rounded-xl bg-white p-5 shadow-[0_30px_50px_-20px_rgba(26,38,22,0.45)] ring-1 ring-leinen">
+      <div className="absolute -bottom-6 right-0 w-[62%] rotate-[3deg] rounded-xl bg-white p-5 shadow-[0_30px_50px_-20px_rgba(18,24,22,0.45)] ring-1 ring-leinen">
         <span className="block h-3 w-24 rounded-sm bg-wald/70" />
         <div className="mt-4 flex flex-col gap-2.5">
           {[70, 55, 80].map((w, i) => (
@@ -200,14 +200,14 @@ function Seo() {
         </div>
       </Fenster>
       {/* Der eigene Eintrag, herausgehoben an Stelle zwei */}
-      <div className="absolute left-[-8%] right-[6%] top-[42%] flex items-center gap-4 rounded-xl bg-white p-4 shadow-[0_24px_40px_-16px_rgba(26,38,22,0.45)] ring-1 ring-wald/20">
+      <div className="absolute left-[-8%] right-[6%] top-[42%] flex items-center gap-4 rounded-xl bg-white p-4 shadow-[0_24px_40px_-16px_rgba(18,24,22,0.45)] ring-1 ring-wald/20">
         <div className="flex flex-1 flex-col gap-1.5">
           <span className="h-1.5 w-20 rounded-sm bg-erde/20" />
           <span className="h-3 w-[70%] rounded-sm bg-wald/80" />
           <Zeile w={90} />
         </div>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-salbei">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A2616" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#121816" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 19V5M5 12l7-7 7 7" />
           </svg>
         </span>
@@ -240,7 +240,7 @@ function Wartung() {
           </div>
         </div>
       </Fenster>
-      <div className="absolute bottom-0 right-0 flex w-[52%] rotate-[3deg] items-start gap-3 rounded-xl bg-white p-4 shadow-[0_24px_40px_-16px_rgba(26,38,22,0.45)] ring-1 ring-leinen">
+      <div className="absolute bottom-0 right-0 flex w-[52%] rotate-[3deg] items-start gap-3 rounded-xl bg-white p-4 shadow-[0_24px_40px_-16px_rgba(18,24,22,0.45)] ring-1 ring-leinen">
         <span className="mt-0.5 h-7 w-7 shrink-0 rounded-full bg-salbei" />
         <div className="flex flex-1 flex-col gap-1.5">
           <span className="h-2.5 w-[60%] rounded-sm bg-wald/70" />

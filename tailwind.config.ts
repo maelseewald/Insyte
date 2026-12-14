@@ -8,16 +8,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        wald:   '#1A2616',
+        // Die Grüntöne kommen aus dem Insyte-CRM (crm/app/globals.css),
+        // damit Website und CRM denselben Akzent tragen. Die neutralen
+        // Töne (sand, erde, leinen) bleiben die der Website.
+        // Überschriften: CRM-Ink, fast schwarz, damit nur Akzente farbig sind.
+        wald:   '#121816',
         // Fast schwarz mit einem Hauch Teal — nur der Homepage-Hero.
-        // `wald` ist dafür zu grün und liest sich dort als Fläche statt
-        // als Nacht.
         nacht:  '#0C1411',
-        gruen:  '#2E7D4F',
-        // Hover-Stufe für Flächen in Grün. Kontrast zu Weiss steigt dabei
-        // von 5,05:1 auf 6,6:1 — der Hover wird also auch lesbarer.
-        'gruen-dunkel': '#276942',
-        salbei: '#D6EDE0',
+        // CRM primary-2 (#2F8F7A) leicht abgedunkelt: weisser Text darauf
+        // kommt so auf 5,3:1 statt 3,9:1 und bleibt lesbar.
+        gruen:  '#26776A',
+        // Hover-Stufe für Flächen in Grün: das CRM-Primary, 9,4:1 zu Weiss.
+        'gruen-dunkel': '#0E4F4C',
+        // CRM mint
+        salbei: '#DDF2EA',
         sand:   '#F6F3EE',
         erde:   '#4A4438',
         leinen: '#DDD8CF',

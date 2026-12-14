@@ -16,9 +16,9 @@ export const vorschauTyp = 'image/png'
 export const vorschauAlt = 'Insyte: Websites und Software aus Zürich'
 
 // Brand-Tokens aus tailwind.config.ts, Satori kennt die Tailwind-Klassen nicht.
-const WALD = '#1A2616'
-const GRUEN = '#2E7D4F'
-const SALBEI = '#D6EDE0'
+const WALD = '#121816'
+const GRUEN = '#26776A'
+const SALBEI = '#DDF2EA'
 const SAND = '#F6F3EE'
 
 /**
