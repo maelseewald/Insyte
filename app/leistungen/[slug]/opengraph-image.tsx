@@ -1,9 +1,15 @@
 import { vorschaubild, vorschauAlt, vorschauGroesse, vorschauTyp } from '@/lib/vorschaubild'
-import { leistungBySlug } from '@/lib/leistungen'
+import { leistungBySlug, leistungSlugs } from '@/lib/leistungen'
 
 export const alt = vorschauAlt
 export const size = vorschauGroesse
 export const contentType = vorschauTyp
+
+// Beim Build erzeugen statt beim Aufruf: Auf Vercel fehlen der Funktion
+// zur Laufzeit Foto und Schrift, die Bilder liefen dort auf Fehler 500.
+export function generateStaticParams() {
+  return leistungSlugs().map((slug) => ({ slug }))
+}
 
 export default function Image({ params }: { params: { slug: string } }) {
   const l = leistungBySlug(params.slug)
