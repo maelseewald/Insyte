@@ -89,6 +89,9 @@ export default function LeistungPage({ params }: Props) {
       <main>
         <SeitenKopf
           bild={leistung.bild}
+          // Bildschirmhoch wie die Landingpages: Leistungsseiten sind
+          // Einstiegsseiten aus der Suche, das Foto soll den ersten Blick füllen.
+          vollbild
           eyebrow={
             <nav aria-label="Brotkrumen">
               {/* py-1.5: Trefferfläche über 24 px (WCAG 2.2), Text bleibt klein. */}
