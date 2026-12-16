@@ -41,7 +41,6 @@ export default function SeoCheckPage() {
         <SeitenTitel
           eyebrow="Kostenlos"
           titel="SEO-Check für deine Website"
-          lead="Gib deine Adresse ein und sieh gleich, wie gut deine Seite technisch für Google aufgestellt ist. Den ganzen Bericht schicken wir dir per E-Mail."
           hintergrund="bg-sand"
         />
 
