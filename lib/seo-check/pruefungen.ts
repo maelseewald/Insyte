@@ -21,14 +21,21 @@ function laenge(id: BefundId, name: string, text: string, min: number, max: numb
   return befund(id, 'ok', `${name} passt (${n} Zeichen)`, n)
 }
 
-export function pruefeHtml(html: string, url: string): Befund[] {
+export function pruefeHtml(html: string, _url: string): Befund[] {
   const root = parse(html)
-  const metaInhalt = (selektor: string) => (root.querySelector(selektor)?.getAttribute('content') ?? '').trim()
+  // Echte Seiten schreiben name="Description" oder name="ROBOTS": darum ohne Gross/Kleinschreibung vergleichen.
+  // Open Graph steht je nach Seite in property= oder in name=.
+  const metas = root.querySelectorAll('meta')
+  const metaElement = (...schluessel: string[]) =>
+    metas.find((m) =>
+      ['name', 'property'].some((a) => schluessel.includes((m.getAttribute(a) ?? '').trim().toLowerCase())),
+    )
+  const metaInhalt = (...schluessel: string[]) => (metaElement(...schluessel)?.getAttribute('content') ?? '').trim()
 
   const title = (root.querySelector('title')?.text ?? '').trim()
   const titel = laenge('title', 'Seitentitel', title, 30, 65)
 
-  const desc = metaInhalt('meta[name="description"]')
+  const desc = metaInhalt('description')
   const beschreibung =
     desc.length === 0
       ? befund('description', 'fehler', 'Keine Meta-Beschreibung', null)
@@ -42,7 +49,7 @@ export function pruefeHtml(html: string, url: string): Befund[] {
         ? befund('h1', 'fehler', 'Keine Hauptüberschrift', 0)
         : befund('h1', 'warnung', `Mehrere Hauptüberschriften (${anzahlH1})`, anzahlH1)
 
-  const viewport = root.querySelector('meta[name="viewport"]')
+  const viewport = metaElement('viewport')
     ? befund('viewport', 'ok', 'Handyansicht eingerichtet', 'ja')
     : befund('viewport', 'fehler', 'Keine Handyansicht eingerichtet', null)
 
@@ -57,8 +64,10 @@ export function pruefeHtml(html: string, url: string): Befund[] {
     : befund('canonical', 'warnung', 'Keine kanonische Adresse', null)
 
   // Auch eine Regel nur für Googlebot kann die Seite aus der Suche nehmen.
-  const sperren = ['robots', 'googlebot'].map((n) => metaInhalt(`meta[name="${n}"]`).toLowerCase())
-  const noindex = sperren.some((s) => s.split(/[\s,]+/).includes('noindex'))
+  // «none» bedeutet noindex plus nofollow.
+  const noindex = metas
+    .filter((m) => ['robots', 'googlebot'].includes((m.getAttribute('name') ?? '').trim().toLowerCase()))
+    .some((m) => (m.getAttribute('content') ?? '').toLowerCase().split(/[\s,]+/).some((w) => w === 'noindex' || w === 'none'))
   const indexierbar = noindex
     ? befund('indexierbar', 'fehler', 'Seite für Google gesperrt (noindex)', 'noindex')
     : befund('indexierbar', 'ok', 'Seite darf in Google erscheinen', 'ja')
@@ -67,7 +76,7 @@ export function pruefeHtml(html: string, url: string): Befund[] {
     ? befund('schema', 'ok', 'Strukturierte Daten vorhanden', 'ja')
     : befund('schema', 'warnung', 'Keine strukturierten Daten', null)
 
-  const og = root.querySelector('meta[property="og:title"]') && root.querySelector('meta[property="og:image"]')
+  const og = metaElement('og:title') && metaElement('og:image')
   const opengraph = og
     ? befund('opengraph', 'ok', 'Vorschau für soziale Medien vorhanden', 'ja')
     : befund('opengraph', 'warnung', 'Keine Vorschau für soziale Medien', null)
@@ -79,28 +88,35 @@ export function pruefeHtml(html: string, url: string): Befund[] {
   const prozent = Math.round(anteil * 100)
   const altTexte =
     bilder.length === 0 || anteil >= 0.9
-      ? befund('altTexte', 'ok', bilder.length === 0 ? 'Keine Bilder ohne Beschreibung' : `Bilder beschrieben (${prozent} %)`, prozent)
+      ? befund('altTexte', 'ok', bilder.length === 0 ? 'Keine Bilder auf der Seite' : `Bilder beschrieben (${prozent} %)`, prozent)
       : anteil >= 0.5
         ? befund('altTexte', 'warnung', `Bilder teilweise ohne Beschreibung (${prozent} % beschrieben)`, prozent)
         : befund('altTexte', 'fehler', `Die meisten Bilder ohne Beschreibung (${prozent} % beschrieben)`, prozent)
 
-  void url // Die URL ist für spätere Prüfungen (z. B. relative Links) vorgesehen.
   return [titel, beschreibung, h1, viewport, sprache, canonical, indexierbar, schema, opengraph, altTexte]
 }
 
 // Liest nur die Regeln für alle Crawler («*») und nimmt die längste passende Regel, wie Google.
+// Bekannte Grenze: Platzhalter in Regeln (« * » und « $ ») werden nicht ausgewertet, nur Pfadanfänge.
 export function pruefeRobots(robotsTxt: string | null, pfad: string): Befund {
   if (robotsTxt === null) return befund('robots', 'warnung', 'Keine robots.txt gefunden', null)
   let fuerAlle = false
+  // Mehrere User-agent-Zeilen hintereinander bilden eine Gruppe (ODER); erst eine Regelzeile schliesst sie ab.
+  let gruppeOffen = false
   let beste: { laenge: number; erlaubt: boolean } | null = null
   for (const zeile of robotsTxt.split(/\r?\n/)) {
     const [kopf, ...rest] = zeile.split('#')[0].split(':')
     const name = kopf.trim().toLowerCase()
     const wert = rest.join(':').trim()
-    if (name === 'user-agent') fuerAlle = wert === '*'
-    else if (fuerAlle && (name === 'disallow' || name === 'allow') && wert && pfad.startsWith(wert)) {
-      const erlaubt = name === 'allow'
-      if (!beste || wert.length > beste.laenge || (wert.length === beste.laenge && erlaubt)) beste = { laenge: wert.length, erlaubt }
+    if (name === 'user-agent') {
+      fuerAlle = gruppeOffen ? fuerAlle || wert === '*' : wert === '*'
+      gruppeOffen = true
+    } else if (name === 'disallow' || name === 'allow') {
+      gruppeOffen = false
+      if (fuerAlle && wert && pfad.startsWith(wert)) {
+        const erlaubt = name === 'allow'
+        if (!beste || wert.length > beste.laenge || (wert.length === beste.laenge && erlaubt)) beste = { laenge: wert.length, erlaubt }
+      }
     }
   }
   return beste && !beste.erlaubt

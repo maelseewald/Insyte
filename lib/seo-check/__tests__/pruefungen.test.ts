@@ -66,6 +66,32 @@ describe('pruefeHtml', () => {
   })
 })
 
+describe('echte Seiten', () => {
+  it('Meta-Namen ohne Gross/Kleinschreibung', () => {
+    expect(hol('<meta name="Description" content="' + 'a'.repeat(100) + '">', 'description').status).toBe('ok')
+    expect(hol('<meta name="Viewport" content="width=device-width">', 'viewport').status).toBe('ok')
+    expect(hol('<meta name="ROBOTS" content="NoIndex">', 'indexierbar').status).toBe('fehler')
+    expect(hol('<meta name="GoogleBot" content="noindex">', 'indexierbar').status).toBe('fehler')
+  })
+  it('og per property oder name', () => {
+    expect(hol('<meta property="og:title" content="a"><meta property="og:image" content="b">', 'opengraph').status).toBe('ok')
+    expect(hol('<meta name="og:title" content="a"><meta name="OG:Image" content="b">', 'opengraph').status).toBe('ok')
+  })
+  it('robots none zählt als noindex', () => {
+    expect(hol('<meta name="robots" content="none">', 'indexierbar').status).toBe('fehler')
+  })
+  it('keine Bilder', () => {
+    const b = hol('<p>x</p>', 'altTexte')
+    expect(b.status).toBe('ok')
+    expect(b.label).toBe('Keine Bilder auf der Seite')
+  })
+  it('robots: aufeinanderfolgende User-agent bilden eine Gruppe', () => {
+    expect(pruefeRobots('User-agent: *\nUser-agent: Bingbot\nDisallow: /', '/').status).toBe('fehler')
+    expect(pruefeRobots('User-agent: Bingbot\nUser-agent: *\nDisallow: /', '/').status).toBe('fehler')
+    expect(pruefeRobots('User-agent: *\nDisallow: /x\nUser-agent: Bingbot\nDisallow: /', '/').status).toBe('ok')
+  })
+})
+
 describe('weitere Prüfungen', () => {
   it('robots', () => {
     expect(pruefeRobots(null, '/').status).toBe('warnung')
