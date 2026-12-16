@@ -6,7 +6,7 @@ import type { SeoFacts } from './typen'
 
 const TIMEOUT_MS = 8_000
 
-export type LimitStatus = 'OK' | 'LIMIT' | 'DUPLICATE'
+export type LimitStatus = 'OK' | 'LIMIT' | 'DUPLICATE' | 'FEHLER'
 export type CrmEintrag = {
   domain: string
   email: string
@@ -19,10 +19,7 @@ export type CrmEintrag = {
 function konfig(): { url: string; token: string } | null {
   const url = process.env.CRM_URL
   const token = process.env.CHECKER_TOKEN
-  if (!url || !token) {
-    console.error('seo-check: CRM_URL oder CHECKER_TOKEN fehlt, CRM-Aufruf übersprungen')
-    return null
-  }
+  if (!url || !token) return null
   return { url: url.replace(/\/$/, ''), token }
 }
 
@@ -43,17 +40,19 @@ async function post(pfad: string, body: unknown): Promise<Response | null> {
   }
 }
 
-// Bei jedem Fehler «OK»: lieber einen Check zu viel erlauben als den Besucher abweisen.
+// Bei jedem Fehler «FEHLER»: Die Route entscheidet, ob sie in Produktion abbricht (kein
+// Limit ohne CRM) oder in der Entwicklung weitermacht.
 export async function crmLimit(p: { ipHash: string; domain: string; email: string }): Promise<LimitStatus> {
   const res = await post('/api/seo-checks/limit', p)
-  if (!res) return 'OK'
+  if (!res) return 'FEHLER'
   try {
     if (!res.ok) throw new Error(`Status ${res.status}`)
     const { status } = (await res.json()) as { status?: string }
-    return status === 'LIMIT' || status === 'DUPLICATE' ? status : 'OK'
+    if (status === 'OK' || status === 'LIMIT' || status === 'DUPLICATE') return status
+    throw new Error('unbekannter Status')
   } catch (e) {
     console.error('seo-check: Limit-Antwort unbrauchbar', e instanceof Error ? e.message : e)
-    return 'OK'
+    return 'FEHLER'
   }
 }
 

@@ -94,15 +94,54 @@ describe('POST /api/seo-check', () => {
     expect(res.status).toBe(200)
     expect(fetchMock.mock.calls.map(([u]) => String(u))).toEqual(['https://crm.test/api/seo-checks/limit'])
   })
-  it('Limit-Check fällt aus → weiter messen', async () => {
+  it('Limit-Check fällt aus (Entwicklung) → weiter messen', async () => {
     fetchMock.mockRejectedValue(new Error('down'))
     expect((await POST(anfrage(gueltig))).status).toBe(200)
   })
-  it('Produktion ohne Salt: kein CRM-Aufruf, trotzdem 200', async () => {
-    vi.stubEnv('NODE_ENV', 'production')
-    vi.stubEnv('CHECKER_SALT', '')
-    const res = await POST(anfrage(gueltig))
-    expect(res.status).toBe(200)
-    expect(fetchMock).not.toHaveBeenCalled()
+  describe('Produktion', () => {
+    const nichtVerfuegbar = 'Der SEO-Check ist gerade nicht verfügbar. Versuch es später wieder.'
+    beforeEach(() => vi.stubEnv('NODE_ENV', 'production'))
+    it('401 vom Limit-Endpunkt → 503, misst nicht aufgerufen', async () => {
+      fetchMock.mockResolvedValue(new Response('{}', { status: 401 }))
+      const res = await POST(anfrage(gueltig))
+      expect(res.status).toBe(503)
+      expect((await res.json()).fehler).toBe(nichtVerfuegbar)
+      expect(misst).not.toHaveBeenCalled()
+    })
+    it('Timeout → 503', async () => {
+      fetchMock.mockRejectedValue(new DOMException('timeout', 'TimeoutError'))
+      expect((await POST(anfrage(gueltig))).status).toBe(503)
+      expect(misst).not.toHaveBeenCalled()
+    })
+    it.each(['CRM_URL', 'CHECKER_TOKEN', 'CHECKER_SALT'])('%s fehlt → 503 ohne Messung', async (name) => {
+      vi.stubEnv(name, '')
+      expect((await POST(anfrage(gueltig))).status).toBe(503)
+      expect(misst).not.toHaveBeenCalled()
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+    it('Speichern schlägt fehl → trotzdem 200', async () => {
+      fetchMock.mockImplementation((u: string) =>
+        u.endsWith('/limit') ? crmAntwort('OK')(u) : Promise.reject(new Error('down')))
+      expect((await POST(anfrage(gueltig))).status).toBe(200)
+    })
+  })
+  it('Body über 4096 Bytes → 413 vor dem Parsen', async () => {
+    const res = await POST(anfrage('x'.repeat(5000)))
+    expect(res.status).toBe(413)
+    expect((await res.json()).fehler).toBe('Anfrage zu gross.')
+  })
+  it('content-length über 4096 → 413', async () => {
+    const req = new Request('http://x/api/seo-check', {
+      method: 'POST', headers: { 'content-length': '5000' }, body: '{}',
+    })
+    expect((await POST(req)).status).toBe(413)
+  })
+  it('zu lange E-Mail und zu lange Domain → 400', async () => {
+    const email = await POST(anfrage({ domain: 'beispiel.ch', email: 'a'.repeat(250) + '@b.ch' }))
+    expect(email.status).toBe(400)
+    expect((await email.json()).fehler).toBe('Bitte gib eine gültige E-Mail-Adresse an.')
+    const domain = await POST(anfrage({ domain: 'a'.repeat(254) + '.ch', email: 'a@b.ch' }))
+    expect(domain.status).toBe(400)
+    expect((await domain.json()).fehler).toBe('Bitte gib eine gültige Domain an.')
   })
 })
