@@ -12,7 +12,7 @@ export async function holePagespeed(url: string, key: string | undefined, opts: 
   const fetchImpl = opts.fetchImpl ?? fetch
   const anfrage = `${PAGESPEED_API}?url=${encodeURIComponent(url)}&strategy=mobile&category=performance${key ? `&key=${encodeURIComponent(key)}` : ''}`
   const abbruch = new AbortController()
-  const uhr = setTimeout(() => abbruch.abort(), opts.timeoutMs ?? 45_000)
+  const uhr = setTimeout(() => abbruch.abort(), opts.timeoutMs ?? 30_000)
   try {
     const res = await fetchImpl(anfrage, {
       signal: abbruch.signal,

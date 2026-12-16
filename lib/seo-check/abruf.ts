@@ -25,6 +25,8 @@ export type AbrufOptionen = {
   timeoutMs?: number
   lookup?: Nachschlagen
   fetchImpl?: typeof fetch
+  // Frist der ganzen Messung: bricht den Abruf auch vor seinen eigenen 10 s ab.
+  signal?: AbortSignal
 }
 
 const USER_AGENT = 'InsyteSeoCheck/1.0 (+https://insyte.ch/seo-check)'
@@ -204,6 +206,10 @@ export async function holeSeite(url: string, opts: AbrufOptionen = {}): Promise<
   // Eine Frist für alles zusammen (DNS, alle Sprünge, Lesen), damit niemand die Funktion aufhalten kann.
   const abbruch = new AbortController()
   const uhr = setTimeout(() => abbruch.abort(), timeoutMs)
+  const aussen = opts.signal
+  const vonAussen = () => abbruch.abort()
+  if (aussen?.aborted) abbruch.abort()
+  else aussen?.addEventListener('abort', vonAussen, { once: true })
   try {
     let aktuell: URL
     try {
@@ -247,13 +253,34 @@ export async function holeSeite(url: string, opts: AbrufOptionen = {}): Promise<
     return { fehler: 'NICHT_ERREICHBAR' }
   } finally {
     clearTimeout(uhr)
+    aussen?.removeEventListener('abort', vonAussen)
     agent.destroy().catch(() => {})
   }
 }
 
 // ---------- Messung ----------
 
-export type MessOptionen = { lookup?: Nachschlagen; fetchImpl?: typeof fetch; pagespeedKey?: string }
+export type MessOptionen = {
+  lookup?: Nachschlagen
+  fetchImpl?: typeof fetch
+  pagespeedKey?: string
+  // Zeitpunkt (ms seit 1970), bis zu dem die ganze Messung fertig sein muss. Die Route
+  // läuft auf Vercel höchstens 60 s; ohne Frist könnten Seitenabrufe und PageSpeed
+  // zusammen länger dauern, und der Besucher bekäme gar keine Antwort.
+  frist?: number
+  // Uhr zum Einspielen in Tests.
+  jetzt?: () => number
+}
+
+const PAGESPEED_MAX_MS = 30_000
+const PAGESPEED_MIN_MS = 5_000
+
+// Wie lange PageSpeed noch darf: höchstens 30 s, nie über die Frist hinaus. Unter 5 s
+// lohnt sich die Anfrage nicht mehr (Google braucht fast immer länger), dann null.
+export function pagespeedZeit(restMs: number): number | null {
+  const zeit = Math.min(PAGESPEED_MAX_MS, restMs)
+  return zeit < PAGESPEED_MIN_MS ? null : zeit
+}
 
 const erfolgreich = (r: Abruf | AbrufFehler): r is Abruf => !('fehler' in r) && r.status >= 200 && r.status < 300
 
@@ -286,7 +313,23 @@ async function leitetAufHttpsUm(domain: string, abruf: AbrufOptionen): Promise<b
 export async function misst(domain: string, opts: MessOptionen = {}): Promise<SeoFacts | { fehler: 'NICHT_ERREICHBAR' | 'PRIVATE_ADRESSE' }> {
   const d = normalisiereDomain(domain)
   if (!d) return { fehler: 'NICHT_ERREICHBAR' }
-  const abruf: AbrufOptionen = { lookup: opts.lookup, fetchImpl: opts.fetchImpl }
+  const jetzt = opts.jetzt ?? Date.now
+  const gesamt = new AbortController()
+  const fristUhr = opts.frist === undefined ? null : setTimeout(() => gesamt.abort(), Math.max(0, opts.frist - jetzt()))
+  try {
+    return await misstMitFrist(d, opts, gesamt.signal, jetzt)
+  } finally {
+    if (fristUhr) clearTimeout(fristUhr)
+  }
+}
+
+async function misstMitFrist(
+  d: string,
+  opts: MessOptionen,
+  signal: AbortSignal,
+  jetzt: () => number,
+): Promise<SeoFacts | { fehler: 'NICHT_ERREICHBAR' | 'PRIVATE_ADRESSE' }> {
+  const abruf: AbrufOptionen = { lookup: opts.lookup, fetchImpl: opts.fetchImpl, signal }
   const key = 'pagespeedKey' in opts ? opts.pagespeedKey : process.env.PAGESPEED_API_KEY
 
   // normalisiereDomain entfernt «www.». Manche Seiten antworten nur unter www, deshalb
@@ -305,9 +348,11 @@ export async function misst(domain: string, opts: MessOptionen = {}): Promise<Se
   if (!seite) return { fehler: 'NICHT_ERREICHBAR' }
   const ziel = new URL(seite.endUrl)
 
-  // PageSpeed dauert am längsten, deshalb läuft alles andere gleichzeitig.
+  // PageSpeed dauert am längsten, deshalb läuft alles andere gleichzeitig. Die Zeit dafür
+  // richtet sich nach dem, was von der Frist noch übrig ist.
+  const psZeit = opts.frist === undefined ? PAGESPEED_MAX_MS : pagespeedZeit(opts.frist - jetzt())
   const [pagespeed, sitemapUndRobots, httpLeitetUm] = await Promise.all([
-    holePagespeed(seite.endUrl, key, { fetchImpl: opts.fetchImpl }),
+    psZeit === null ? Promise.resolve(null) : holePagespeed(seite.endUrl, key, { fetchImpl: opts.fetchImpl, timeoutMs: psZeit }),
     holeRobots(ziel.origin, abruf).then(async (robots) => ({ robots, sitemap: await hatSitemap(ziel.origin, robots, abruf) })),
     ziel.protocol === 'https:' ? leitetAufHttpsUm(host, abruf) : Promise.resolve(false),
   ])

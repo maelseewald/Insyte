@@ -16,9 +16,9 @@ const anfrage = (body: unknown, ip = '203.0.113.7, 10.0.0.1') =>
   })
 const gueltig = { domain: 'https://www.beispiel.ch', email: '  Max@Beispiel.CH ' }
 let fetchMock: ReturnType<typeof vi.fn>
-const crmAntwort = (limit: string) => (url: string) =>
+const crmAntwort = (limit: string | Record<string, unknown>) => (url: string) =>
   Promise.resolve(url.endsWith('/limit')
-    ? new Response(JSON.stringify({ status: limit }), { status: 200 })
+    ? new Response(JSON.stringify(typeof limit === 'string' ? { status: limit } : limit), { status: 200 })
     : new Response(JSON.stringify({ id: 'x' }), { status: 201 }))
 
 beforeEach(() => {
@@ -88,11 +88,63 @@ describe('POST /api/seo-check', () => {
     }
     expect(url).toBe('https://crm.test/api/seo-checks')
   })
-  it('DUPLICATE → misst, 200, aber kein Speichern', async () => {
-    fetchMock.mockImplementation(crmAntwort('DUPLICATE'))
+  it('DUPLICATE → gespeicherte Bewertung vom CRM, misst nicht, kein Speichern', async () => {
+    const befunde = [{ id: 'title', status: 'fehler', label: 'Kein Seitentitel', wert: null, gewicht: 3 }]
+    fetchMock.mockImplementation(crmAntwort({ status: 'DUPLICATE', punktzahl: 41, befunde }))
     const res = await POST(anfrage(gueltig))
     expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ punktzahl: 41, befunde })
+    expect(misst).not.toHaveBeenCalled()
     expect(fetchMock.mock.calls.map(([u]) => String(u))).toEqual(['https://crm.test/api/seo-checks/limit'])
+  })
+  it('DUPLICATE ohne gültige Bewertung gilt als CRM-Fehler', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    fetchMock.mockImplementation(crmAntwort({ status: 'DUPLICATE' }))
+    expect((await POST(anfrage(gueltig))).status).toBe(503)
+    expect(misst).not.toHaveBeenCalled()
+  })
+  it('TAGESLIMIT → 429 mit eigenem Text, misst nicht aufgerufen', async () => {
+    fetchMock.mockImplementation(crmAntwort('TAGESLIMIT'))
+    const res = await POST(anfrage(gueltig))
+    expect(res.status).toBe(429)
+    expect((await res.json()).fehler).toBe('Heute sind alle kostenlosen Checks vergeben. Versuch es morgen wieder.')
+    expect(misst).not.toHaveBeenCalled()
+  })
+  it('E-Mail nach der gemeinsamen Regel: Umlaute vor dem @ abgelehnt, Domain als Punycode ans CRM', async () => {
+    const abgelehnt = await POST(anfrage({ domain: 'beispiel.ch', email: 'jürg@muster.ch' }))
+    expect(abgelehnt.status).toBe(400)
+    expect((await abgelehnt.json()).fehler).toBe('Bitte gib eine gültige E-Mail-Adresse an.')
+    expect((await POST(anfrage({ domain: 'beispiel.ch', email: 'a@b.c' }))).status).toBe(400)
+    await POST(anfrage({ domain: 'beispiel.ch', email: 'Info@Müller.ch' }))
+    const limitBody = JSON.parse(fetchMock.mock.calls.find(([u]) => String(u).endsWith('/limit'))![1].body)
+    expect(limitBody.email).toBe('info@xn--mller-kva.ch')
+    const [, init] = fetchMock.mock.calls.find(([u]) => String(u) === 'https://crm.test/api/seo-checks')!
+    expect(JSON.parse(init.body).email).toBe('info@xn--mller-kva.ch')
+  })
+  describe('Zeitbudget 55 s', () => {
+    const start = new Date('2026-12-16T10:00:00Z').getTime()
+    beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(start) })
+    afterEach(() => vi.useRealTimers())
+    it('misst bekommt die Frist 55 s minus 8 s fürs Speichern', async () => {
+      await POST(anfrage(gueltig))
+      expect(vi.mocked(misst).mock.calls[0][1]).toMatchObject({ frist: start + 47_000 })
+    })
+    it('Speichern bekommt nur die Restzeit, höchstens 8 s', async () => {
+      const timeout = vi.spyOn(AbortSignal, 'timeout')
+      vi.mocked(misst).mockImplementation(async () => { vi.setSystemTime(start + 50_000); return facts as never })
+      await POST(anfrage(gueltig))
+      expect(timeout).toHaveBeenLastCalledWith(5_000)
+      timeout.mockClear()
+      vi.mocked(misst).mockImplementation(async () => { vi.setSystemTime(start + 1_000); return facts as never })
+      await POST(anfrage(gueltig))
+      expect(timeout).toHaveBeenLastCalledWith(8_000)
+    })
+    it('Budget aufgebraucht: kein Speichern, Besucher bekommt trotzdem sein Ergebnis', async () => {
+      vi.mocked(misst).mockImplementation(async () => { vi.setSystemTime(start + 54_500); return facts as never })
+      const res = await POST(anfrage(gueltig))
+      expect(res.status).toBe(200)
+      expect(fetchMock.mock.calls.map(([u]) => String(u))).toEqual(['https://crm.test/api/seo-checks/limit'])
+    })
   })
   it('Limit-Check fällt aus (Entwicklung) → weiter messen', async () => {
     fetchMock.mockRejectedValue(new Error('down'))

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { istOeffentlicheIp, holeSeite, misst, verbindungsLookup } from '../abruf'
+import { istOeffentlicheIp, holeSeite, misst, pagespeedZeit, verbindungsLookup } from '../abruf'
 import { holePagespeed } from '../pagespeed'
 
 // Kleine Netz-Attrappen: kein Test darf ins echte Netz.
@@ -143,6 +143,21 @@ describe('holeSeite', () => {
     expect(await holeSeite('https://kunde.ch/', { lookup: oeffentlich, fetchImpl, timeoutMs: 20 })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
   })
 
+  it('Frist von aussen bricht vor den eigenen 10 s ab', async () => {
+    const fetchImpl = vi.fn((_u: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('abgebrochen')))),
+    ) as unknown as typeof fetch
+    const aussen = new AbortController()
+    const start = Date.now()
+    setTimeout(() => aussen.abort(), 20)
+    expect(await holeSeite('https://kunde.ch/', { lookup: oeffentlich, fetchImpl, signal: aussen.signal })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
+    expect(Date.now() - start).toBeLessThan(2000)
+    // Schon abgelaufen: gar kein Abruf mehr.
+    const fetch2 = fetchVon({ 'https://kunde.ch/': { body: 'x' } })
+    expect(await holeSeite('https://kunde.ch/', { lookup: oeffentlich, fetchImpl: fetch2, signal: AbortSignal.abort() })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
+    expect(fetch2).not.toHaveBeenCalled()
+  })
+
   it('hängendes DNS läuft auch in die Zeitüberschreitung', async () => {
     const lookup = () => new Promise<string[]>(() => {})
     expect(await holeSeite('https://kunde.ch/', { lookup, fetchImpl: fetchVon({}), timeoutMs: 20 })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
@@ -280,5 +295,46 @@ describe('misst', () => {
     expect(await misst('intern.ch', { lookup: async () => ['192.168.1.1'], fetchImpl: fetchVon({}) })).toEqual({ fehler: 'PRIVATE_ADRESSE' })
     expect(await misst('kein domain', { lookup: oeffentlich, fetchImpl: fetchVon({}) })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
     expect(await misst('kunde.ch', { lookup: oeffentlich, fetchImpl: fetchVon({}) })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
+  })
+})
+
+describe('Zeitbudget', () => {
+  it('pagespeedZeit: höchstens 30 s, unter 5 s gar nicht, nie negativ', () => {
+    expect(pagespeedZeit(60_000)).toBe(30_000)
+    expect(pagespeedZeit(12_000)).toBe(12_000)
+    expect(pagespeedZeit(5_000)).toBe(5_000)
+    expect(pagespeedZeit(4_999)).toBeNull()
+    expect(pagespeedZeit(-3_000)).toBeNull()
+  })
+
+  const html = '<html lang="de"><head><title>Kunde</title></head><body><h1>Hallo</h1></body></html>'
+  const seiten = { 'https://kunde.ch/': { body: html }, 'http://kunde.ch/': { status: 301, headers: { location: 'https://kunde.ch/' } } }
+  const psAufrufe = (f: typeof fetch) =>
+    (f as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(([u]) => String(u).startsWith('https://www.googleapis.com/'))
+
+  it('wenig Zeit übrig: PageSpeed wird übersprungen und gilt als nicht gemessen', async () => {
+    const fetchImpl = fetchVon(seiten)
+    const uhr = 1_000_000
+    const r = await misst('kunde.ch', { lookup: oeffentlich, fetchImpl, pagespeedKey: 'k', frist: uhr + 4_000, jetzt: () => uhr })
+    if ('fehler' in r) throw new Error(r.fehler)
+    expect(psAufrufe(fetchImpl)).toHaveLength(0)
+    expect(r.pagespeed).toBeNull()
+    expect(r.befunde.find((b) => b.id === 'pagespeed')?.status).toBe('unbekannt')
+  })
+
+  it('genug Zeit: PageSpeed wird gefragt', async () => {
+    const fetchImpl = fetchVon(seiten)
+    const uhr = 1_000_000
+    await misst('kunde.ch', { lookup: oeffentlich, fetchImpl, pagespeedKey: 'k', frist: uhr + 40_000, jetzt: () => uhr })
+    expect(psAufrufe(fetchImpl)).toHaveLength(1)
+  })
+
+  it('Frist abgelaufen: hängende Seite bricht ab statt 10 s zu warten', async () => {
+    const fetchImpl = vi.fn((_u: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('abgebrochen')))),
+    ) as unknown as typeof fetch
+    const start = Date.now()
+    expect(await misst('kunde.ch', { lookup: oeffentlich, fetchImpl, frist: Date.now() + 30 })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
+    expect(Date.now() - start).toBeLessThan(2000)
   })
 })

@@ -53,6 +53,19 @@ describe('pruefeHtml', () => {
     expect(b.status).toBe('fehler')
     expect(hol('<html></html>', 'indexierbar').status).toBe('ok')
   })
+  it('schema nennt die gefundenen Typen, auch aus @graph und Listen', () => {
+    const ld = (json: string) => `<script type="application/ld+json">${json}</script>`
+    expect(hol(ld('{"@type":"LocalBusiness"}'), 'schema')).toMatchObject({
+      status: 'ok', label: 'Strukturierte Daten vorhanden (LocalBusiness)', wert: 'LocalBusiness',
+    })
+    const viele = ld('{"@context":"https://schema.org","@graph":[{"@type":"Organization"},{"@type":["WebSite","Thing"]}]}') +
+      ld('[{"@type":"FAQPage"},{"@type":"Organization"}]')
+    expect(hol(viele, 'schema')).toMatchObject({
+      label: 'Strukturierte Daten vorhanden (Organization, WebSite, Thing, FAQPage)', wert: 'Organization, WebSite, Thing, FAQPage',
+    })
+    // Kaputtes JSON: vorhanden ist es trotzdem, nur ohne Typ.
+    expect(hol(ld('{kaputt'), 'schema')).toMatchObject({ status: 'ok', label: 'Strukturierte Daten vorhanden', wert: 'ja' })
+  })
   it('schema und opengraph', () => {
     expect(hol('<html></html>', 'schema').status).toBe('warnung')
     expect(hol('<html></html>', 'opengraph').status).toBe('warnung')

@@ -21,6 +21,29 @@ function laenge(id: BefundId, name: string, text: string, min: number, max: numb
   return befund(id, 'ok', `${name} passt (${n} Zeichen)`, n)
 }
 
+// Der Typ sagt mehr als «vorhanden»: Ein LocalBusiness hilft einer Firma in Zürich anders
+// als ein blosses WebSite. Gelesen werden die obersten Objekte, Listen und @graph, nicht
+// verschachtelte Angaben. Kaputtes JSON zählt als vorhanden, nur ohne Typ.
+function schemaTypen(texte: string[]): string[] {
+  const gefunden = new Set<string>()
+  const sammle = (wert: unknown): void => {
+    if (Array.isArray(wert)) return wert.forEach(sammle)
+    if (!wert || typeof wert !== 'object') return
+    const objekt = wert as Record<string, unknown>
+    const typ = objekt['@type']
+    for (const t of Array.isArray(typ) ? typ : [typ]) if (typeof t === 'string' && t.trim()) gefunden.add(t.trim())
+    if (Array.isArray(objekt['@graph'])) objekt['@graph'].forEach(sammle)
+  }
+  for (const text of texte) {
+    try {
+      sammle(JSON.parse(text))
+    } catch {
+      // Ungültiges JSON-LD: kein Typ lesbar.
+    }
+  }
+  return Array.from(gefunden)
+}
+
 export function pruefeHtml(html: string, _url: string): Befund[] {
   const root = parse(html)
   // Echte Seiten schreiben name="Description" oder name="ROBOTS": darum ohne Gross/Kleinschreibung vergleichen.
@@ -72,9 +95,14 @@ export function pruefeHtml(html: string, _url: string): Befund[] {
     ? befund('indexierbar', 'fehler', 'Seite für Google gesperrt (noindex)', 'noindex')
     : befund('indexierbar', 'ok', 'Seite darf in Google erscheinen', 'ja')
 
-  const schema = root.querySelector('script[type="application/ld+json"]')
-    ? befund('schema', 'ok', 'Strukturierte Daten vorhanden', 'ja')
-    : befund('schema', 'warnung', 'Keine strukturierten Daten', null)
+  const ldSkripte = root.querySelectorAll('script[type="application/ld+json"]')
+  const typen = schemaTypen(ldSkripte.map((s) => s.text))
+  const schema =
+    ldSkripte.length === 0
+      ? befund('schema', 'warnung', 'Keine strukturierten Daten', null)
+      : typen.length === 0
+        ? befund('schema', 'ok', 'Strukturierte Daten vorhanden', 'ja')
+        : befund('schema', 'ok', `Strukturierte Daten vorhanden (${typen.join(', ')})`, typen.join(', '))
 
   const og = metaElement('og:title') && metaElement('og:image')
   const opengraph = og

@@ -55,8 +55,8 @@ export default function Datenschutz() {
             <Fliesstext>
               <p>
                 Beim kostenlosen SEO-Check erheben wir die Adresse deiner
-                Website (Domain), deine E-Mail-Adresse und einen gekürzten
-                Fingerabdruck deiner IP-Adresse. Den Fingerabdruck brauchen wir
+                Website (Domain), deine E-Mail-Adresse und einen nicht
+                umkehrbaren, verschlüsselten Fingerabdruck deiner IP-Adresse. Den Fingerabdruck brauchen wir
                 nur gegen Missbrauch, die IP-Adresse selbst speichern wir nicht.
               </p>
               <p>
