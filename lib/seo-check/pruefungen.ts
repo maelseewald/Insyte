@@ -96,10 +96,10 @@ export function pruefeHtml(html: string, _url: string): Befund[] {
     : befund('indexierbar', 'ok', 'Seite darf in Google erscheinen', 'ja')
 
   const ldSkripte = root.querySelectorAll('script[type="application/ld+json"]')
-  // Die Typen stammen von fremden Seiten und landen im Kunden-PDF: höchstens drei, kurz, ohne Gedankenstriche.
+  // Die Typen stammen von fremden Seiten und landen im Kunden-PDF: höchstens fünf, kurz, ohne Gedankenstriche.
   const typen = schemaTypen(ldSkripte.map((s) => s.text))
     .map((t) => t.replace(/[–—]/g, '-').slice(0, 40))
-    .slice(0, 3)
+    .slice(0, 5)
   const schema =
     ldSkripte.length === 0
       ? befund('schema', 'warnung', 'Keine strukturierten Daten', null)
