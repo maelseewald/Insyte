@@ -31,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { pfad: '/team', prioritaet: 0.7, frequenz: 'yearly' },
     { pfad: '/kontakt', prioritaet: 0.8, frequenz: 'yearly' },
     { pfad: '/faq', prioritaet: 0.7, frequenz: 'monthly' },
+    { pfad: '/seo-check', prioritaet: 0.7, frequenz: 'yearly' },
     // /impressum und /datenschutz fehlen hier bewusst: beide stehen auf
     // noindex. Eine Sitemap ist eine Aufforderung zum Indexieren – zusammen
     // mit noindex wäre das ein Widerspruch.

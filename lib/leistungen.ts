@@ -305,6 +305,7 @@ const ALL: Leistung[] = [
       {
         titel: 'Analyse',
         text: 'Wir prüfen die Seite technisch und inhaltlich. Am Ende steht eine Liste mit Aufwand pro Punkt.',
+        link: { text: 'Kostenloser SEO-Check', href: '/seo-check' },
       },
       {
         titel: 'Technik in Ordnung bringen',

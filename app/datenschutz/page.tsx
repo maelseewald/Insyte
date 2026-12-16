@@ -51,7 +51,36 @@ export default function Datenschutz() {
             </Fliesstext>
           </TextAbschnitt>
 
-          <TextAbschnitt nummer={2} titel="Hosting" klein>
+          <TextAbschnitt nummer={2} titel="SEO-Check" id="seo-check" klein>
+            <Fliesstext>
+              <p>
+                Beim kostenlosen SEO-Check erheben wir die Adresse deiner
+                Website (Domain), deine E-Mail-Adresse und einen gekürzten
+                Fingerabdruck deiner IP-Adresse. Den Fingerabdruck brauchen wir
+                nur gegen Missbrauch, die IP-Adresse selbst speichern wir nicht.
+              </p>
+              <p>
+                Wir verwenden die Daten, um den Bericht zu erstellen und dir zu
+                schicken. Danach dürfen wir dich allenfalls zu unseren
+                Leistungen kontaktieren. Jede solche Nachricht enthält einen
+                Hinweis, wie du dich abmeldest.
+              </p>
+              <p>
+                Beteiligt sind: Vercel (Hosting), Google PageSpeed Insights
+                (erhält die geprüfte Adresse), Anthropic (erstellt den
+                Berichtstext und erhält nur die Domain und die Messwerte, nicht
+                deine E-Mail-Adresse) und Resend (Versand der E-Mail).
+              </p>
+              <p>
+                Wir bewahren die Daten 90 Tage auf, ausser es entsteht eine
+                Geschäftsbeziehung. Mit dem Absenden des Formulars willigst du
+                ein. Du kannst die Einwilligung jederzeit widerrufen, per Mail
+                an <a href="mailto:info@insyte.ch">info@insyte.ch</a>.
+              </p>
+            </Fliesstext>
+          </TextAbschnitt>
+
+          <TextAbschnitt nummer={3} titel="Hosting" klein>
             <Fliesstext>
               <p>
                 Diese Website wird über Vercel (vercel.com) gehostet. Vercel kann
@@ -62,7 +91,7 @@ export default function Datenschutz() {
             </Fliesstext>
           </TextAbschnitt>
 
-          <TextAbschnitt nummer={3} titel="Deine Rechte" klein>
+          <TextAbschnitt nummer={4} titel="Deine Rechte" klein>
             <Fliesstext>
               <p>
                 Du hast jederzeit das Recht auf Auskunft, Berichtigung oder Löschung

@@ -9,6 +9,7 @@ const NAVIGATION = [
   { label: 'Projekte', href: '/projekte' },
   { label: 'Über uns', href: '/team' },
   { label: 'FAQ', href: '/faq' },
+  { label: 'SEO-Check', href: '/seo-check' },
   { label: 'Kontakt', href: '/kontakt' },
 ]
 

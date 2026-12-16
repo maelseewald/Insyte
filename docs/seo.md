@@ -1,6 +1,6 @@
 # Insyte – SEO
 
-Stand: 03.12.2026. Ziel: Platz 1 bis 3 bei Google für «Webagentur Zürich».
+Stand: 16.12.2026. Ziel: Platz 1 bis 3 bei Google für «Webagentur Zürich».
 
 Teil 1 ordnet jedem Suchbegriff genau eine Seite zu. Teil 2 hält fest, was
 technisch umgesetzt ist und warum. Teil 3 sind die Regeln für neue Inhalte.
@@ -22,6 +22,7 @@ allein (Kannibalisierung).
 | Webentwicklung Zürich | `/leistungen/webentwicklung` | |
 | Individuelle Software | `/leistungen/individuelle-software` | |
 | SEO Zürich | `/leistungen/seo-zuerich` | |
+| SEO Check, Website prüfen kostenlos | `/seo-check` | Title «SEO-Check: Website kostenlos prüfen», Link im Footer und im ersten Schritt der SEO-Leistung |
 | Website-Wartung Zürich | `/leistungen/wartung-support` | |
 | Webagentur Schweiz | `/webagentur-schweiz` | ortsunabhängig arbeiten |
 | Website Schweiz (Sprache, Recht, Hosting) | `/website-schweiz` | |
