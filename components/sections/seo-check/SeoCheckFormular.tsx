@@ -179,7 +179,7 @@ export default function SeoCheckFormular() {
 
       {laeuft && (
         <p className="mt-4 text-erde" role="status">
-          Wir prüfen deine Website. Das dauert bis zu 30 Sekunden.
+          Wir prüfen deine Website. Das dauert bis zu einer Minute.
         </p>
       )}
 
