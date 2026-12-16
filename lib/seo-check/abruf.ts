@@ -1,0 +1,284 @@
+import { promises as dns } from 'node:dns'
+import { isIPv4, isIPv6 } from 'node:net'
+import { normalisiereDomain } from './domain'
+import { holePagespeed } from './pagespeed'
+import { pruefeHtml, pruefeHttps, pruefePagespeed, pruefeRobots, pruefeSitemap } from './pruefungen'
+import type { SeoFacts } from './typen'
+
+// Dieses Modul ruft Adressen ab, die Besucher auf /seo-check eintippen. Es ist damit die
+// Grenze gegen SSRF: Niemand darf über uns interne Dienste von Vercel (z. B. die
+// Metadaten-Adresse 169.254.169.254) oder localhost erreichen. Deshalb wird jeder Sprung
+// einzeln geprüft (Schema, Port, alle IP-Adressen des Hosts) und Weiterleitungen werden nie
+// automatisch verfolgt.
+//
+// Bekanntes Restrisiko (DNS-Rebinding): Wir lösen den Host selbst auf, fetch löst ihn danach
+// noch einmal auf. Ein Angreifer mit eigenem DNS könnte beim zweiten Mal eine interne Adresse
+// liefern. Ganz schliessen liesse sich das nur mit einem eigenen undici-Agent, der genau die
+// geprüfte IP verbindet; undici ist hier keine Abhängigkeit. Kurze TTLs und der DNS-Cache
+// der Laufzeit machen den Angriff schwer, aber nicht unmöglich.
+
+export type Abruf = { endUrl: string; status: number; text: string }
+export type AbrufFehler = { fehler: 'NICHT_ERREICHBAR' | 'PRIVATE_ADRESSE' | 'ZU_GROSS' }
+export type Nachschlagen = (host: string) => Promise<string[]>
+export type AbrufOptionen = {
+  maxBytes?: number
+  timeoutMs?: number
+  lookup?: Nachschlagen
+  fetchImpl?: typeof fetch
+}
+
+const USER_AGENT = 'InsyteSeoCheck/1.0 (+https://insyte.ch/seo-check)'
+const MAX_WEITERLEITUNGEN = 5
+const MAX_BYTES = 2 * 1024 * 1024
+const TIMEOUT_MS = 10_000
+const WEITERLEITUNG = new Set([301, 302, 303, 307, 308])
+
+// Alle Adressen, nicht nur die erste: Sonst könnte ein Host mit einer öffentlichen und
+// einer internen Adresse durchrutschen, wenn fetch später die interne wählt.
+const standardLookup: Nachschlagen = async (host) =>
+  (await dns.lookup(host, { all: true, verbatim: true })).map((a) => a.address)
+
+// ---------- IP-Prüfung ----------
+
+// Nicht öffentliche IPv4-Netze: «dieses Netz», privat, Carrier-NAT, Loopback, Link-Local
+// (inkl. Cloud-Metadaten), IETF-Protokoll, Dokumentation, 6to4-Relay, Benchmark,
+// Multicast, reserviert und Broadcast.
+const GESPERRT_V4: [string, number][] = [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
+  ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16],
+  ['198.18.0.0', 15], ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
+]
+
+const v4Zahl = (ip: string): number => ip.split('.').reduce((z, teil) => z * 256 + Number(teil), 0)
+
+function v4Oeffentlich(zahl: number): boolean {
+  // Division statt Bit-Operatoren: JavaScript rechnet Bits mit Vorzeichen.
+  return !GESPERRT_V4.some(([netz, laenge]) => Math.floor(zahl / 2 ** (32 - laenge)) === Math.floor(v4Zahl(netz) / 2 ** (32 - laenge)))
+}
+
+// Zerlegt eine IPv6-Adresse in acht 16-Bit-Gruppen, inklusive «::» und angehängter IPv4.
+function v6Gruppen(ip: string): number[] | null {
+  let text = ip
+  const ende = text.slice(text.lastIndexOf(':') + 1)
+  if (ende.includes('.')) {
+    // «::ffff:10.0.0.1» wird zu «::ffff:a00:1», danach gilt die normale Zerlegung.
+    if (!isIPv4(ende)) return null
+    const z = v4Zahl(ende)
+    text = text.slice(0, -ende.length) + `${Math.floor(z / 65536).toString(16)}:${(z % 65536).toString(16)}`
+  }
+  const haelften = text.split('::')
+  if (haelften.length > 2) return null
+  const lies = (s: string) => (s === '' ? [] : s.split(':').map((g) => (/^[0-9a-f]{1,4}$/i.test(g) ? parseInt(g, 16) : NaN)))
+  const vorne = lies(haelften[0])
+  const hinten = haelften.length === 2 ? lies(haelften[1]) : []
+  const luecke = 8 - vorne.length - hinten.length
+  if (haelften.length === 2 ? luecke < 1 : luecke !== 0) return null
+  const gruppen = [...vorne, ...Array<number>(luecke).fill(0), ...hinten]
+  return gruppen.some(Number.isNaN) ? null : gruppen
+}
+
+function v6Oeffentlich(g: number[]): boolean {
+  const eingebettet = (hoch: number, tief: number) => v4Oeffentlich(hoch * 65536 + tief)
+  // IPv4-mapped (::ffff:a.b.c.d): zählt wie die eingebettete IPv4-Adresse.
+  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return eingebettet(g[6], g[7])
+  // Erlaubt ist nur globales Unicast 2000::/3. Das sperrt ::, ::1, IPv4-kompatibel,
+  // NAT64 (64:ff9b::/96), ULA fc00::/7, Link-Local fe80::/10, Site-Local und Multicast.
+  if ((g[0] & 0xe000) !== 0x2000) return false
+  // 2001::/23 (IETF-Protokolle, u. a. Teredo) und 2001:db8::/32 (Dokumentation).
+  if (g[0] === 0x2001 && (g[1] < 0x200 || g[1] === 0xdb8)) return false
+  // 6to4 (2002::/16) trägt eine IPv4-Adresse in sich, die selbst öffentlich sein muss.
+  if (g[0] === 0x2002) return eingebettet(g[1], g[2])
+  return true
+}
+
+export function istOeffentlicheIp(ip: string): boolean {
+  if (isIPv4(ip)) return v4Oeffentlich(v4Zahl(ip))
+  // Zonen-Angabe («%en0») gibt es nur bei Link-Local, die ohnehin gesperrt ist.
+  const ohneZone = ip.split('%')[0]
+  if (!isIPv6(ohneZone)) return false
+  const gruppen = v6Gruppen(ohneZone)
+  return gruppen !== null && v6Oeffentlich(gruppen)
+}
+
+// ---------- Abruf ----------
+
+class Abbruch extends Error {}
+
+// Lässt auch Dinge ablaufen, die selbst kein Signal kennen (DNS, Stream-Lesen).
+function mitFrist<T>(p: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new Abbruch())
+  return new Promise<T>((resolve, reject) => {
+    const weg = () => reject(new Abbruch())
+    signal.addEventListener('abort', weg, { once: true })
+    p.then(resolve, reject).finally(() => signal.removeEventListener('abort', weg))
+  })
+}
+
+// Prüft eine Adresse vor jedem Sprung. null heisst: darf abgerufen werden.
+async function pruefeZiel(url: URL, lookup: Nachschlagen, signal: AbortSignal): Promise<AbrufFehler | null> {
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return { fehler: 'NICHT_ERREICHBAR' }
+  // URL setzt Standardports auf ''. Andere Ports (Redis, SSH, Admin-Oberflächen) nie.
+  if (url.port !== '' && url.port !== '80' && url.port !== '443') return { fehler: 'NICHT_ERREICHBAR' }
+  if (url.username || url.password) return { fehler: 'NICHT_ERREICHBAR' }
+  // URL normalisiert Schreibweisen wie «2130706433» oder «0x7f.1» bereits zu 127.0.0.1.
+  const host = url.hostname.replace(/^\[(.*)\]$/, '$1')
+  if (isIPv4(host) || isIPv6(host)) return istOeffentlicheIp(host) ? null : { fehler: 'PRIVATE_ADRESSE' }
+  let adressen: string[]
+  try {
+    adressen = await mitFrist(lookup(host), signal)
+  } catch {
+    return { fehler: 'NICHT_ERREICHBAR' }
+  }
+  if (adressen.length === 0) return { fehler: 'NICHT_ERREICHBAR' }
+  return adressen.every(istOeffentlicheIp) ? null : { fehler: 'PRIVATE_ADRESSE' }
+}
+
+// Liest den Körper als Strom: Content-Length kann lügen oder fehlen.
+async function liesBegrenzt(res: Response, maxBytes: number, signal: AbortSignal): Promise<Uint8Array | null> {
+  if (!res.body) return new Uint8Array()
+  const leser = res.body.getReader()
+  const teile: Uint8Array[] = []
+  let laenge = 0
+  try {
+    for (;;) {
+      const { done, value } = await mitFrist(leser.read(), signal)
+      if (done) break
+      laenge += value.byteLength
+      if (laenge > maxBytes) return null
+      teile.push(value)
+    }
+  } finally {
+    leser.cancel().catch(() => {})
+  }
+  const alles = new Uint8Array(laenge)
+  let pos = 0
+  for (const t of teile) {
+    alles.set(t, pos)
+    pos += t.byteLength
+  }
+  return alles
+}
+
+function dekodiere(bytes: Uint8Array, contentType: string | null): string {
+  const zeichensatz = /charset=["']?([\w-]+)/i.exec(contentType ?? '')?.[1]
+  try {
+    return new TextDecoder(zeichensatz ?? 'utf-8').decode(bytes)
+  } catch {
+    return new TextDecoder('utf-8').decode(bytes)
+  }
+}
+
+export async function holeSeite(url: string, opts: AbrufOptionen = {}): Promise<Abruf | AbrufFehler> {
+  const { maxBytes = MAX_BYTES, timeoutMs = TIMEOUT_MS, lookup = standardLookup, fetchImpl = fetch } = opts
+  // Eine Frist für alles zusammen (DNS, alle Sprünge, Lesen), damit niemand die Funktion aufhalten kann.
+  const abbruch = new AbortController()
+  const uhr = setTimeout(() => abbruch.abort(), timeoutMs)
+  try {
+    let aktuell: URL
+    try {
+      aktuell = new URL(url)
+    } catch {
+      return { fehler: 'NICHT_ERREICHBAR' }
+    }
+    for (let sprung = 0; ; sprung++) {
+      const verboten = await pruefeZiel(aktuell, lookup, abbruch.signal)
+      if (verboten) return verboten
+      const res = await mitFrist(
+        fetchImpl(aktuell.href, {
+          redirect: 'manual',
+          signal: abbruch.signal,
+          headers: { 'user-agent': USER_AGENT, accept: 'text/html,application/xhtml+xml,text/plain,application/xml;q=0.9,*/*;q=0.8' },
+        }),
+        abbruch.signal,
+      )
+      const ziel = res.headers.get('location')
+      if (WEITERLEITUNG.has(res.status) && ziel) {
+        res.body?.cancel().catch(() => {})
+        if (sprung >= MAX_WEITERLEITUNGEN) return { fehler: 'NICHT_ERREICHBAR' }
+        try {
+          aktuell = new URL(ziel, aktuell)
+        } catch {
+          return { fehler: 'NICHT_ERREICHBAR' }
+        }
+        continue
+      }
+      const bytes = await liesBegrenzt(res, maxBytes, abbruch.signal)
+      if (!bytes) return { fehler: 'ZU_GROSS' }
+      return { endUrl: aktuell.href, status: res.status, text: dekodiere(bytes, res.headers.get('content-type')) }
+    }
+  } catch {
+    // Netzfehler, TLS-Fehler, Zeitüberschreitung: für Besucher ist das alles «nicht erreichbar».
+    return { fehler: 'NICHT_ERREICHBAR' }
+  } finally {
+    clearTimeout(uhr)
+  }
+}
+
+// ---------- Messung ----------
+
+export type MessOptionen = { lookup?: Nachschlagen; fetchImpl?: typeof fetch; pagespeedKey?: string }
+
+const erfolgreich = (r: Abruf | AbrufFehler): r is Abruf => !('fehler' in r) && r.status >= 200 && r.status < 300
+
+async function holeRobots(origin: string, abruf: AbrufOptionen): Promise<string | null> {
+  const r = await holeSeite(`${origin}/robots.txt`, abruf)
+  return erfolgreich(r) ? r.text : null
+}
+
+async function hatSitemap(origin: string, robotsTxt: string | null, abruf: AbrufOptionen): Promise<boolean> {
+  const ausRobots = (robotsTxt ?? '')
+    .split(/\r?\n/)
+    .map((z) => /^\s*sitemap\s*:\s*(\S+)/i.exec(z)?.[1])
+    .find((u): u is string => !!u)
+  const kandidaten = [...(ausRobots ? [ausRobots] : []), `${origin}/sitemap.xml`]
+  for (const kandidat of kandidaten) {
+    const r = await holeSeite(kandidat, abruf)
+    // Sehr grosse Sitemaps gibt es wirklich: Wer über 2 MB liefert, hat eine.
+    if ('fehler' in r && r.fehler === 'ZU_GROSS') return true
+    // Prüft den Inhalt, weil viele Seiten auf unbekannte Pfade mit 200 und der Startseite antworten.
+    if (erfolgreich(r) && (/<(urlset|sitemapindex)[\s>]/i.test(r.text) || /\.gz$/i.test(new URL(r.endUrl).pathname))) return true
+  }
+  return false
+}
+
+async function leitetAufHttpsUm(domain: string, abruf: AbrufOptionen): Promise<boolean> {
+  const r = await holeSeite(`http://${domain}/`, abruf)
+  return !('fehler' in r) && r.endUrl.startsWith('https://')
+}
+
+export async function misst(domain: string, opts: MessOptionen = {}): Promise<SeoFacts | { fehler: 'NICHT_ERREICHBAR' | 'PRIVATE_ADRESSE' }> {
+  const d = normalisiereDomain(domain)
+  if (!d) return { fehler: 'NICHT_ERREICHBAR' }
+  const abruf: AbrufOptionen = { lookup: opts.lookup, fetchImpl: opts.fetchImpl }
+  const key = 'pagespeedKey' in opts ? opts.pagespeedKey : process.env.PAGESPEED_API_KEY
+
+  let start = await holeSeite(`https://${d}/`, abruf)
+  if ('fehler' in start && start.fehler === 'PRIVATE_ADRESSE') return { fehler: 'PRIVATE_ADRESSE' }
+  if (!erfolgreich(start)) {
+    start = await holeSeite(`http://${d}/`, abruf)
+    if ('fehler' in start && start.fehler === 'PRIVATE_ADRESSE') return { fehler: 'PRIVATE_ADRESSE' }
+    if (!erfolgreich(start)) return { fehler: 'NICHT_ERREICHBAR' }
+  }
+  const seite = start
+  const ziel = new URL(seite.endUrl)
+
+  // PageSpeed dauert am längsten, deshalb läuft alles andere gleichzeitig.
+  const [pagespeed, sitemapUndRobots, httpLeitetUm] = await Promise.all([
+    holePagespeed(seite.endUrl, key, { fetchImpl: opts.fetchImpl }),
+    holeRobots(ziel.origin, abruf).then(async (robots) => ({ robots, sitemap: await hatSitemap(ziel.origin, robots, abruf) })),
+    ziel.protocol === 'https:' ? leitetAufHttpsUm(d, abruf) : Promise.resolve(false),
+  ])
+
+  return {
+    geprueftAm: new Date().toISOString(),
+    url: seite.endUrl,
+    befunde: [
+      pruefeHttps(seite.endUrl, httpLeitetUm),
+      ...pruefeHtml(seite.text, seite.endUrl),
+      pruefeRobots(sitemapUndRobots.robots, ziel.pathname),
+      pruefeSitemap(sitemapUndRobots.sitemap),
+      pruefePagespeed(pagespeed),
+    ],
+    pagespeed,
+  }
+}
