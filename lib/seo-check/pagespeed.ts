@@ -14,7 +14,12 @@ export async function holePagespeed(url: string, key: string | undefined, opts: 
   const abbruch = new AbortController()
   const uhr = setTimeout(() => abbruch.abort(), opts.timeoutMs ?? 45_000)
   try {
-    const res = await fetchImpl(anfrage, { signal: abbruch.signal, headers: { accept: 'application/json' } })
+    const res = await fetchImpl(anfrage, {
+      signal: abbruch.signal,
+      headers: { accept: 'application/json' },
+      // Next.js soll das Ergebnis nie zwischenspeichern: jede Prüfung misst neu.
+      cache: 'no-store',
+    })
     if (!res.ok) return null
     const daten = (await res.json()) as {
       lighthouseResult?: {

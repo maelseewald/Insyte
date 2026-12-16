@@ -1,5 +1,6 @@
 import { promises as dns } from 'node:dns'
-import { isIPv4, isIPv6 } from 'node:net'
+import { isIPv4, isIPv6, type LookupFunction } from 'node:net'
+import { Agent, fetch as undiciFetch } from 'undici'
 import { normalisiereDomain } from './domain'
 import { holePagespeed } from './pagespeed'
 import { pruefeHtml, pruefeHttps, pruefePagespeed, pruefeRobots, pruefeSitemap } from './pruefungen'
@@ -11,11 +12,10 @@ import type { SeoFacts } from './typen'
 // einzeln geprüft (Schema, Port, alle IP-Adressen des Hosts) und Weiterleitungen werden nie
 // automatisch verfolgt.
 //
-// Bekanntes Restrisiko (DNS-Rebinding): Wir lösen den Host selbst auf, fetch löst ihn danach
-// noch einmal auf. Ein Angreifer mit eigenem DNS könnte beim zweiten Mal eine interne Adresse
-// liefern. Ganz schliessen liesse sich das nur mit einem eigenen undici-Agent, der genau die
-// geprüfte IP verbindet; undici ist hier keine Abhängigkeit. Kurze TTLs und der DNS-Cache
-// der Laufzeit machen den Angriff schwer, aber nicht unmöglich.
+// Gegen DNS-Rebinding (erste Auflösung öffentlich, zweite intern) prüft zusätzlich der
+// undici-Agent beim Verbinden: Er löst den Host selbst über dieselbe Prüfung auf und
+// verbindet nur mit Adressen, die gerade eben als öffentlich durchgegangen sind. Der
+// Hostname für SNI und Host-Header bleibt der ursprüngliche.
 
 export type Abruf = { endUrl: string; status: number; text: string }
 export type AbrufFehler = { fehler: 'NICHT_ERREICHBAR' | 'PRIVATE_ADRESSE' | 'ZU_GROSS' }
@@ -36,7 +36,7 @@ const WEITERLEITUNG = new Set([301, 302, 303, 307, 308])
 // Alle Adressen, nicht nur die erste: Sonst könnte ein Host mit einer öffentlichen und
 // einer internen Adresse durchrutschen, wenn fetch später die interne wählt.
 const standardLookup: Nachschlagen = async (host) =>
-  (await dns.lookup(host, { all: true, verbatim: true })).map((a) => a.address)
+  (await dns.lookup(host, { all: true, order: 'verbatim' })).map((a) => a.address)
 
 // ---------- IP-Prüfung ----------
 
@@ -101,6 +101,31 @@ export function istOeffentlicheIp(ip: string): boolean {
 }
 
 // ---------- Abruf ----------
+
+// Lookup für den Verbindungsaufbau (net.connect): löst neu auf, lehnt ab, sobald eine
+// Adresse nicht öffentlich ist, und gibt nur geprüfte Adressen weiter. So verbindet der
+// Agent nie mit einer Adresse, die wir nicht selbst geprüft haben.
+export function verbindungsLookup(lookup: Nachschlagen, beiPrivat: () => void = () => {}): LookupFunction {
+  return (hostname, options, callback) => {
+    const fertig = callback as (fehler: NodeJS.ErrnoException | null, adresse: string | { address: string; family: number }[], familie?: number) => void
+    lookup(hostname)
+      .then((adressen) => {
+        if (adressen.length === 0) throw Object.assign(new Error(`Keine Adresse für ${hostname}`), { code: 'ENOTFOUND' })
+        if (!adressen.every(istOeffentlicheIp)) {
+          beiPrivat()
+          throw Object.assign(new Error(`Nicht öffentliche Adresse für ${hostname}`), { code: 'EPRIVATE' })
+        }
+        const familie = options.family === 4 || options.family === 6 ? options.family : null
+        const liste = adressen
+          .map((address) => ({ address, family: isIPv6(address) ? 6 : 4 }))
+          .filter((a) => familie === null || a.family === familie)
+        if (liste.length === 0) throw Object.assign(new Error(`Keine passende Adresse für ${hostname}`), { code: 'ENOTFOUND' })
+        if (options.all) fertig(null, liste)
+        else fertig(null, liste[0].address, liste[0].family)
+      })
+      .catch((fehler: NodeJS.ErrnoException) => fertig(fehler, []))
+  }
+}
 
 class Abbruch extends Error {}
 
@@ -169,7 +194,13 @@ function dekodiere(bytes: Uint8Array, contentType: string | null): string {
 }
 
 export async function holeSeite(url: string, opts: AbrufOptionen = {}): Promise<Abruf | AbrufFehler> {
-  const { maxBytes = MAX_BYTES, timeoutMs = TIMEOUT_MS, lookup = standardLookup, fetchImpl = fetch } = opts
+  const { maxBytes = MAX_BYTES, timeoutMs = TIMEOUT_MS, lookup = standardLookup } = opts
+  // Pro Aufruf ein eigener Agent: Er verbindet nur über den prüfenden Lookup und hält keine
+  // Verbindungen zu anderen Hosts offen. undici.fetch statt globalem fetch, weil Next.js das
+  // globale fetch umbaut und dort keinen eigenen Agent zulässt.
+  let privatBeimVerbinden = false
+  const agent = new Agent({ connect: { lookup: verbindungsLookup(lookup, () => (privatBeimVerbinden = true)) } })
+  const fetchImpl = opts.fetchImpl ?? (undiciFetch as unknown as typeof fetch)
   // Eine Frist für alles zusammen (DNS, alle Sprünge, Lesen), damit niemand die Funktion aufhalten kann.
   const abbruch = new AbortController()
   const uhr = setTimeout(() => abbruch.abort(), timeoutMs)
@@ -186,6 +217,10 @@ export async function holeSeite(url: string, opts: AbrufOptionen = {}): Promise<
       const res = await mitFrist(
         fetchImpl(aktuell.href, {
           redirect: 'manual',
+          // Nie aus einem Cache und nie von Next.js zwischengespeichert: jede Prüfung misst neu.
+          cache: 'no-store',
+          // undici-Option, das globale RequestInit kennt sie nicht.
+          ...({ dispatcher: agent } as RequestInit),
           signal: abbruch.signal,
           headers: { 'user-agent': USER_AGENT, accept: 'text/html,application/xhtml+xml,text/plain,application/xml;q=0.9,*/*;q=0.8' },
         }),
@@ -207,10 +242,12 @@ export async function holeSeite(url: string, opts: AbrufOptionen = {}): Promise<
       return { endUrl: aktuell.href, status: res.status, text: dekodiere(bytes, res.headers.get('content-type')) }
     }
   } catch {
+    if (privatBeimVerbinden) return { fehler: 'PRIVATE_ADRESSE' }
     // Netzfehler, TLS-Fehler, Zeitüberschreitung: für Besucher ist das alles «nicht erreichbar».
     return { fehler: 'NICHT_ERREICHBAR' }
   } finally {
     clearTimeout(uhr)
+    agent.destroy().catch(() => {})
   }
 }
 
@@ -252,21 +289,27 @@ export async function misst(domain: string, opts: MessOptionen = {}): Promise<Se
   const abruf: AbrufOptionen = { lookup: opts.lookup, fetchImpl: opts.fetchImpl }
   const key = 'pagespeedKey' in opts ? opts.pagespeedKey : process.env.PAGESPEED_API_KEY
 
-  let start = await holeSeite(`https://${d}/`, abruf)
-  if ('fehler' in start && start.fehler === 'PRIVATE_ADRESSE') return { fehler: 'PRIVATE_ADRESSE' }
-  if (!erfolgreich(start)) {
-    start = await holeSeite(`http://${d}/`, abruf)
-    if ('fehler' in start && start.fehler === 'PRIVATE_ADRESSE') return { fehler: 'PRIVATE_ADRESSE' }
-    if (!erfolgreich(start)) return { fehler: 'NICHT_ERREICHBAR' }
+  // normalisiereDomain entfernt «www.». Manche Seiten antworten nur unter www, deshalb
+  // kommt www erst dran, wenn die nackte Domain weder über https noch http antwortet.
+  let seite: Abruf | null = null
+  let host = d
+  for (const [schema, kandidat] of [['https', d], ['http', d], ['https', `www.${d}`], ['http', `www.${d}`]]) {
+    const r = await holeSeite(`${schema}://${kandidat}/`, abruf)
+    if ('fehler' in r && r.fehler === 'PRIVATE_ADRESSE') return { fehler: 'PRIVATE_ADRESSE' }
+    if (erfolgreich(r)) {
+      seite = r
+      host = kandidat
+      break
+    }
   }
-  const seite = start
+  if (!seite) return { fehler: 'NICHT_ERREICHBAR' }
   const ziel = new URL(seite.endUrl)
 
   // PageSpeed dauert am längsten, deshalb läuft alles andere gleichzeitig.
   const [pagespeed, sitemapUndRobots, httpLeitetUm] = await Promise.all([
     holePagespeed(seite.endUrl, key, { fetchImpl: opts.fetchImpl }),
     holeRobots(ziel.origin, abruf).then(async (robots) => ({ robots, sitemap: await hatSitemap(ziel.origin, robots, abruf) })),
-    ziel.protocol === 'https:' ? leitetAufHttpsUm(d, abruf) : Promise.resolve(false),
+    ziel.protocol === 'https:' ? leitetAufHttpsUm(host, abruf) : Promise.resolve(false),
   ])
 
   return {

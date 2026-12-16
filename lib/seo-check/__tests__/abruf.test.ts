@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { istOeffentlicheIp, holeSeite, misst } from '../abruf'
+import { istOeffentlicheIp, holeSeite, misst, verbindungsLookup } from '../abruf'
 import { holePagespeed } from '../pagespeed'
 
 // Kleine Netz-Attrappen: kein Test darf ins echte Netz.
@@ -55,6 +55,7 @@ describe('holeSeite', () => {
     const init = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1] as RequestInit
     expect(new Headers(init.headers).get('user-agent')).toBe('InsyteSeoCheck/1.0 (+https://insyte.ch/seo-check)')
     expect(init.redirect).toBe('manual')
+    expect(init.cache).toBe('no-store')
   })
 
   it('Weiterleitung auf Host mit privater IP → PRIVATE_ADRESSE', async () => {
@@ -148,6 +149,41 @@ describe('holeSeite', () => {
   })
 })
 
+describe('Verbindungsaufbau gegen DNS-Rebinding', () => {
+  // Ruft den Lookup so auf, wie net.connect es tut.
+  const frage = (lookup: ReturnType<typeof verbindungsLookup>, options: { all?: boolean; family?: number }) =>
+    new Promise<{ fehler: unknown; adresse: unknown; familie?: number }>((resolve) =>
+      lookup('kunde.ch', options as never, ((fehler: unknown, adresse: unknown, familie?: number) => resolve({ fehler, adresse, familie })) as never),
+    )
+
+  it('gibt nur geprüfte öffentliche Adressen weiter', async () => {
+    const l = verbindungsLookup(async () => ['203.0.114.10', '2a00:1450:4001::1'])
+    expect(await frage(l, { all: true })).toMatchObject({
+      fehler: null,
+      adresse: [{ address: '203.0.114.10', family: 4 }, { address: '2a00:1450:4001::1', family: 6 }],
+    })
+    expect(await frage(l, {})).toMatchObject({ fehler: null, adresse: '203.0.114.10', familie: 4 })
+    expect(await frage(l, { family: 6 })).toMatchObject({ fehler: null, adresse: '2a00:1450:4001::1', familie: 6 })
+  })
+
+  it('lehnt ab, sobald eine Adresse privat ist', async () => {
+    let gemeldet = false
+    const l = verbindungsLookup(async () => ['203.0.114.10', '10.0.0.1'], () => (gemeldet = true))
+    expect((await frage(l, { all: true })).fehler).toBeInstanceOf(Error)
+    expect(gemeldet).toBe(true)
+  })
+
+  it('erste Auflösung öffentlich, zweite privat: echter Abruf scheitert ohne Inhalt', async () => {
+    // Ohne fetchImpl läuft der echte undici-Weg. Der Agent löst beim Verbinden erneut auf,
+    // bekommt die private Adresse und verbindet nie: kein Netzverkehr.
+    let aufrufe = 0
+    const lookup = async () => (++aufrufe === 1 ? ['203.0.114.10'] : ['127.0.0.1'])
+    const r = await holeSeite('https://kunde.ch/', { lookup, timeoutMs: 2000 })
+    expect(r).toEqual({ fehler: 'PRIVATE_ADRESSE' })
+    expect(aufrufe).toBeGreaterThanOrEqual(2)
+  })
+})
+
 describe('holePagespeed', () => {
   const psUrl = (key?: string) =>
     `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent('https://kunde.ch/')}&strategy=mobile&category=performance${key ? `&key=${key}` : ''}`
@@ -161,6 +197,13 @@ describe('holePagespeed', () => {
   it('liest Score, LCP und CLS', async () => {
     const fetchImpl = fetchVon({ [psUrl('abc')]: { body: JSON.stringify(lighthouse) } })
     expect(await holePagespeed('https://kunde.ch/', 'abc', { fetchImpl })).toEqual({ score: 64, lcpMs: 3210, cls: 0.051 })
+  })
+
+  it('fragt ohne Cache', async () => {
+    const fetchImpl = fetchVon({ [psUrl('abc')]: { body: JSON.stringify(lighthouse) } })
+    await holePagespeed('https://kunde.ch/', 'abc', { fetchImpl })
+    const init = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1] as RequestInit
+    expect(init.cache).toBe('no-store')
   })
 
   it('ohne Key wird trotzdem gefragt', async () => {
@@ -211,6 +254,26 @@ describe('misst', () => {
     if ('fehler' in r) throw new Error(r.fehler)
     const status = Object.fromEntries(r.befunde.map((b) => [b.id, b.status]))
     expect(status).toMatchObject({ https: 'fehler', robots: 'warnung', sitemap: 'ok' })
+  })
+
+  it('antwortet die nackte Domain nicht, wird www versucht', async () => {
+    const fetchImpl = fetchVon({
+      'https://www.kunde.ch/': { body: html },
+      'http://www.kunde.ch/': { status: 301, headers: { location: 'https://www.kunde.ch/' } },
+    })
+    const r = await misst('kunde.ch', { lookup: oeffentlich, fetchImpl })
+    if ('fehler' in r) throw new Error(r.fehler)
+    expect(r.url).toBe('https://www.kunde.ch/')
+    expect(r.befunde.find((b) => b.id === 'https')?.status).toBe('ok')
+    const urls = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => String(c[0]))
+    expect(urls.slice(0, 3)).toEqual(['https://kunde.ch/', 'http://kunde.ch/', 'https://www.kunde.ch/'])
+  })
+
+  it('www nur über http', async () => {
+    const fetchImpl = fetchVon({ 'http://www.kunde.ch/': { body: html } })
+    const r = await misst('kunde.ch', { lookup: oeffentlich, fetchImpl })
+    if ('fehler' in r) throw new Error(r.fehler)
+    expect(r.url).toBe('http://www.kunde.ch/')
   })
 
   it('private Adresse → PRIVATE_ADRESSE, ungültige Domain oder tote Seite → NICHT_ERREICHBAR', async () => {
