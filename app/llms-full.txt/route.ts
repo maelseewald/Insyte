@@ -98,7 +98,7 @@ ${faqText}
 
 - [Projekte](${url('/projekte')}): Referenzprojekte und bisherige Arbeiten.
 - [Über uns](${url('/team')}): Wer hinter Insyte steht.
-- [SEO-Check](${url('/seo-check')}): Kostenloser Check der eigenen Website mit Punktzahl, Bericht per E-Mail.
+- [SEO-Check](${url('/seo-check')}): Kostenloser Check der eigenen Website mit Punktzahl sofort im Browser, ausführliche Analyse auf Wunsch per E-Mail.
 - [Kontakt](${url('/kontakt')}): Kostenloses Erstgespräch vereinbaren.
 `
 

@@ -7,7 +7,7 @@ export const contentType = vorschauTyp
 export default function Image() {
   return vorschaubild({
     stichwort: 'SEO-Check',
-    titel: 'Website kostenlos prüfen: Bericht per E-Mail',
+    titel: 'Website kostenlos prüfen, Ergebnis sofort',
     // Dasselbe Foto wie die SEO-Leistung: gleiches Thema, gleiches Bild.
     foto: '/startseite/leistung-seo.jpg',
   })

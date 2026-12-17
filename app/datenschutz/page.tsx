@@ -53,18 +53,28 @@ export default function Datenschutz() {
 
           <TextAbschnitt nummer={2} titel="SEO-Check" id="seo-check" klein>
             <Fliesstext>
+              <h3>Kurzcheck</h3>
               <p>
-                Beim kostenlosen SEO-Check erheben wir die Adresse deiner
-                Website (Domain), deine E-Mail-Adresse und einen nicht
-                umkehrbaren, verschlüsselten Fingerabdruck deiner IP-Adresse. Den Fingerabdruck brauchen wir
-                nur gegen Missbrauch, die IP-Adresse selbst speichern wir nicht.
+                Wenn du auf /seo-check eine Website prüfst, speichern wir die
+                Adresse der Website (Domain), die Messwerte der Prüfung und
+                einen nicht umkehrbaren, verschlüsselten Fingerabdruck deiner
+                IP-Adresse. Die IP-Adresse selbst speichern wir nicht.
               </p>
               <p>
-                Wir verwenden die Daten, um den Bericht zu erstellen und dir zu
-                schicken. Danach dürfen wir dich allenfalls zu unseren
-                Leistungen kontaktieren. Jede solche Nachricht enthält einen
-                Hinweis, wie du dich abmeldest.
+                Wir verwenden diese Daten, um dir das Ergebnis zu zeigen und
+                Missbrauch zu verhindern (zum Beispiel zu viele Prüfungen in
+                kurzer Zeit). Allenfalls nehmen wir mit dem Betrieb hinter der
+                geprüften Domain Kontakt auf, um unsere Leistungen anzubieten.
               </p>
+              <h3>Ausführliche Analyse</h3>
+              <p>
+                Forderst du nach dem Kurzcheck die ausführliche Analyse an,
+                speichern wir zusätzlich deine E-Mail-Adresse. Mit dem Absenden
+                willigst du ein, dass wir dir den Bericht per E-Mail schicken
+                und dich dazu kontaktieren dürfen. Jede weitere Nachricht
+                enthält einen Hinweis, wie du dich abmeldest.
+              </p>
+              <h3>Beteiligte Dienste und Aufbewahrung</h3>
               <p>
                 Beteiligt sind: Vercel (Hosting), Google PageSpeed Insights
                 (erhält die geprüfte Adresse), Anthropic (erstellt den
@@ -73,9 +83,9 @@ export default function Datenschutz() {
               </p>
               <p>
                 Wir bewahren die Daten 90 Tage auf, ausser es entsteht eine
-                Geschäftsbeziehung. Mit dem Absenden des Formulars willigst du
-                ein. Du kannst die Einwilligung jederzeit widerrufen, per Mail
-                an <a href="mailto:info@insyte.ch">info@insyte.ch</a>.
+                Geschäftsbeziehung. Du kannst deine Einwilligung jederzeit
+                widerrufen, per Mail an{' '}
+                <a href="mailto:info@insyte.ch">info@insyte.ch</a>.
               </p>
             </Fliesstext>
           </TextAbschnitt>
