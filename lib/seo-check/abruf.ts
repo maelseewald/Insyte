@@ -4,7 +4,7 @@ import { Agent, fetch as undiciFetch } from 'undici'
 import { normalisiereDomain } from './domain'
 import { holePagespeed } from './pagespeed'
 import { pruefeHtml, pruefeHttps, pruefePagespeed, pruefeRobots, pruefeSitemap } from './pruefungen'
-import type { SeoFacts } from './typen'
+import type { Befund, SeoFacts } from './typen'
 
 // Dieses Modul ruft Adressen ab, die Besucher auf /seo-check eintippen. Es ist damit die
 // Grenze gegen SSRF: Niemand darf über uns interne Dienste von Vercel (z. B. die
@@ -270,7 +270,13 @@ export type MessOptionen = {
   frist?: number
   // Uhr zum Einspielen in Tests.
   jetzt?: () => number
+  // Fortschritt für den Stream: jeder Befund, sobald er feststeht, und der Beginn der
+  // Phasen. «pagespeed» heisst: Alles andere ist gemessen, es fehlt nur noch die Ladezeit.
+  beiBefund?: (b: Befund) => void
+  beiPhase?: (p: MessPhase) => void
 }
+
+export type MessPhase = 'seite' | 'pagespeed'
 
 const PAGESPEED_MAX_MS = 30_000
 const PAGESPEED_MIN_MS = 5_000
@@ -331,6 +337,20 @@ async function misstMitFrist(
 ): Promise<SeoFacts | { fehler: 'NICHT_ERREICHBAR' | 'PRIVATE_ADRESSE' }> {
   const abruf: AbrufOptionen = { lookup: opts.lookup, fetchImpl: opts.fetchImpl, signal }
   const key = 'pagespeedKey' in opts ? opts.pagespeedKey : process.env.PAGESPEED_API_KEY
+  // Rückrufe dürfen die Messung nie stören: Ein Fehler beim Senden (z. B. Besucher hat die
+  // Seite verlassen) wird geschluckt, gemessen wird trotzdem fertig.
+  const melde = (b: Befund): Befund => {
+    try {
+      opts.beiBefund?.(b)
+    } catch {}
+    return b
+  }
+  const phase = (p: MessPhase) => {
+    try {
+      opts.beiPhase?.(p)
+    } catch {}
+  }
+  phase('seite')
 
   // normalisiereDomain entfernt «www.». Manche Seiten antworten nur unter www, deshalb
   // kommt www erst dran, wenn die nackte Domain weder über https noch http antwortet.
@@ -347,26 +367,34 @@ async function misstMitFrist(
   }
   if (!seite) return { fehler: 'NICHT_ERREICHBAR' }
   const ziel = new URL(seite.endUrl)
+  const endUrl = seite.endUrl
+  // Die HTML-Befunde stehen mit der Startseite fest und gehen sofort raus.
+  const html = pruefeHtml(seite.text, endUrl).map(melde)
 
   // PageSpeed dauert am längsten, deshalb läuft alles andere gleichzeitig. Die Zeit dafür
-  // richtet sich nach dem, was von der Frist noch übrig ist.
+  // richtet sich nach dem, was von der Frist noch übrig ist. holePagespeed wirft nie.
   const psZeit = opts.frist === undefined ? PAGESPEED_MAX_MS : pagespeedZeit(opts.frist - jetzt())
-  const [pagespeed, sitemapUndRobots, httpLeitetUm] = await Promise.all([
-    psZeit === null ? Promise.resolve(null) : holePagespeed(seite.endUrl, key, { fetchImpl: opts.fetchImpl, timeoutMs: psZeit }),
-    holeRobots(ziel.origin, abruf).then(async (robots) => ({ robots, sitemap: await hatSitemap(ziel.origin, robots, abruf) })),
-    ziel.protocol === 'https:' ? leitetAufHttpsUm(host, abruf) : Promise.resolve(false),
+  const pagespeedLaeuft =
+    psZeit === null ? Promise.resolve(null) : holePagespeed(endUrl, key, { fetchImpl: opts.fetchImpl, timeoutMs: psZeit })
+  const [[robots, sitemap], https] = await Promise.all([
+    holeRobots(ziel.origin, abruf).then(async (robotsTxt) => {
+      const r = melde(pruefeRobots(robotsTxt, ziel.pathname))
+      return [r, melde(pruefeSitemap(await hatSitemap(ziel.origin, robotsTxt, abruf)))] as const
+    }),
+    (ziel.protocol === 'https:' ? leitetAufHttpsUm(host, abruf) : Promise.resolve(false)).then((umleitung) =>
+      melde(pruefeHttps(endUrl, umleitung)),
+    ),
   ])
+  // PageSpeed läuft schon seit dem Seitenabruf mit, wird aber immer zuletzt gemeldet: Der
+  // Besucher sieht erst alle schnellen Befunde, dann wartet er nur noch auf die Ladezeit.
+  phase('pagespeed')
+  const pagespeed = await pagespeedLaeuft
+  const ladezeit = melde(pruefePagespeed(pagespeed))
 
   return {
     geprueftAm: new Date().toISOString(),
-    url: seite.endUrl,
-    befunde: [
-      pruefeHttps(seite.endUrl, httpLeitetUm),
-      ...pruefeHtml(seite.text, seite.endUrl),
-      pruefeRobots(sitemapUndRobots.robots, ziel.pathname),
-      pruefeSitemap(sitemapUndRobots.sitemap),
-      pruefePagespeed(pagespeed),
-    ],
+    url: endUrl,
+    befunde: [https, ...html, robots, sitemap, ladezeit],
     pagespeed,
   }
 }

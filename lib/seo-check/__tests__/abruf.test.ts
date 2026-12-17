@@ -291,6 +291,54 @@ describe('misst', () => {
     expect(r.url).toBe('http://www.kunde.ch/')
   })
 
+  it('meldet Phasen und Befunde laufend: Startseite zuerst, PageSpeed zuletzt, Rückgabe unverändert', async () => {
+    const fetchImpl = fetchVon({
+      'https://kunde.ch/': { body: html },
+      'http://kunde.ch/': { status: 301, headers: { location: 'https://kunde.ch/' } },
+      'https://kunde.ch/robots.txt': { body: 'User-agent: *\nAllow: /' },
+      'https://kunde.ch/sitemap.xml': { body: '<urlset></urlset>' },
+    })
+    const ereignisse: string[] = []
+    const befunde: string[] = []
+    const r = await misst('kunde.ch', {
+      lookup: oeffentlich, fetchImpl, pagespeedKey: undefined,
+      beiPhase: (p) => ereignisse.push(`phase:${p}`),
+      beiBefund: (b) => { ereignisse.push(`befund:${b.id}`); befunde.push(b.id) },
+    })
+    if ('fehler' in r) throw new Error(r.fehler)
+    expect(ereignisse[0]).toBe('phase:seite')
+    // Die HTML-Befunde kommen direkt nach der Startseite, vor robots und Sitemap.
+    const pos = (x: string) => ereignisse.indexOf(x)
+    for (const id of ['title', 'description', 'h1', 'viewport', 'lang', 'canonical', 'indexierbar', 'schema', 'opengraph', 'altTexte']) {
+      expect(pos(`befund:${id}`)).toBeGreaterThan(0)
+      expect(pos(`befund:${id}`)).toBeLessThan(pos('befund:robots'))
+    }
+    expect(pos('befund:robots')).toBeLessThan(pos('befund:sitemap'))
+    expect(pos('befund:https')).toBeGreaterThan(0)
+    expect(ereignisse.slice(-2)).toEqual(['phase:pagespeed', 'befund:pagespeed'])
+    expect(ereignisse.filter((e) => e === 'phase:pagespeed')).toHaveLength(1)
+    // Jeder Befund genau einmal, und es sind dieselben wie in der Rückgabe.
+    expect([...befunde].sort()).toEqual(r.befunde.map((b) => b.id).sort())
+    expect(r.befunde.map((b) => b.id)[0]).toBe('https')
+    expect(r.befunde.map((b) => b.id).at(-1)).toBe('pagespeed')
+  })
+
+  it('werfende Rückrufe stören die Messung nicht', async () => {
+    const fetchImpl = fetchVon({ 'http://kunde.ch/': { body: html } })
+    const r = await misst('kunde.ch', {
+      lookup: oeffentlich, fetchImpl,
+      beiPhase: () => { throw new Error('kaputt') },
+      beiBefund: () => { throw new Error('kaputt') },
+    })
+    expect('fehler' in r).toBe(false)
+  })
+
+  it('tote Seite: keine Befunde gemeldet', async () => {
+    const beiBefund = vi.fn()
+    expect(await misst('kunde.ch', { lookup: oeffentlich, fetchImpl: fetchVon({}), beiBefund })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
+    expect(beiBefund).not.toHaveBeenCalled()
+  })
+
   it('private Adresse → PRIVATE_ADRESSE, ungültige Domain oder tote Seite → NICHT_ERREICHBAR', async () => {
     expect(await misst('intern.ch', { lookup: async () => ['192.168.1.1'], fetchImpl: fetchVon({}) })).toEqual({ fehler: 'PRIVATE_ADRESSE' })
     expect(await misst('kein domain', { lookup: oeffentlich, fetchImpl: fetchVon({}) })).toEqual({ fehler: 'NICHT_ERREICHBAR' })
