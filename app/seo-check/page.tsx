@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: url('/seo-check') },
   openGraph: {
     title: 'SEO-Check: Website kostenlos prüfen',
-    description: 'Kostenloser SEO-Check von Insyte: Ergebnis sofort, ausführliche Analyse auf Wunsch per E-Mail.',
+    description: 'Kostenloser SEO-Check von Insyte: Ergebnis direkt im Browser, ausführliche Analyse auf Wunsch per E-Mail.',
     url: url('/seo-check'),
     siteName: 'Insyte',
     locale: 'de_CH',

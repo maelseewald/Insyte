@@ -13,3 +13,17 @@ export function urteil(punktzahl: number): string {
   if (punktzahl >= 60) return 'Gute Basis mit Luft nach oben'
   return 'Hier liegt viel Potenzial'
 }
+
+// Zeit der Messung für Duplikate, in Schweizer Zeit: Der Server läuft in UTC, der Besucher
+// erwartet aber seine Ortszeit. Ungültige Angaben ergeben null, dann bleibt die Zeile weg.
+export function messzeitText(iso: string): string | null {
+  const datum = new Date(iso)
+  if (Number.isNaN(datum.getTime())) return null
+  const zeit = new Intl.DateTimeFormat('de-CH', {
+    timeZone: 'Europe/Zurich',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(datum)
+  return `Gemessen um ${zeit} Uhr`
+}

@@ -7,7 +7,7 @@ import { useLenis } from 'lenis/react'
 import ArrowIcon from '@/components/ui/ArrowIcon'
 import { heroReveal } from '@/lib/motion'
 import { ndjsonZeilen } from '@/lib/seo-check/ndjson'
-import { urteil } from '@/lib/seo-check/texte'
+import { messzeitText, urteil } from '@/lib/seo-check/texte'
 import type { Befund } from '@/lib/seo-check/typen'
 import type { Ereignis } from '@/app/api/seo-check/route'
 import AnalyseKarte from './AnalyseKarte'
@@ -73,6 +73,7 @@ export default function SeoCheck() {
   const sichtbar = empfangen.slice(0, angezeigt)
   const allesGezeigt = angezeigt >= empfangen.length
   const fertig = lauf === 'fertig' && ergebnis !== null && allesGezeigt
+  const messzeit = ergebnis?.gemessenAm ? messzeitText(ergebnis.gemessenAm) : null
 
   // Die Sprachausgabe hört nur Start und Ende: 14 einzelne Befunde würden sich überlagern
   // und den Fokus-Wechsel danach übertönen.
@@ -295,6 +296,7 @@ export default function SeoCheck() {
                             <p className="mt-1 text-sm text-erde">
                               {okAnzahl} von {gemessen} gemessenen Punkten in Ordnung
                             </p>
+                            {messzeit && <p className="mt-1 text-xs text-erde">{messzeit}</p>}
                           </motion.div>
                         ) : (
                           <p className="text-sm text-erde">Wir lesen deine Startseite so, wie Google sie sieht.</p>

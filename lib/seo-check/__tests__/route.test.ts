@@ -123,6 +123,8 @@ describe('POST /api/seo-check: Stream', () => {
     expect(ergebnis.befunde).toEqual(befunde)
     expect(typeof ergebnis.punktzahl).toBe('number')
     expect(ergebnis.id).toBe(ID)
+    // Frisch gemessen: gemessenAm gibt es nur bei Duplikaten.
+    expect(ergebnis).not.toHaveProperty('gemessenAm')
     expect(pruefeSignatur(ID, ergebnis.signatur as string)).toBe(true)
   })
   it('speichert vor dem ergebnis: Domain, ipHash, Punktzahl, Messwerte, ohne E-Mail und kopie', async () => {
@@ -187,6 +189,7 @@ describe('POST /api/seo-check: Stream', () => {
     // PageSpeed-Phase steht vor dem PageSpeed-Befund, auch beim Duplikat.
     const namen = e.map((x) => (x.typ === 'befund' ? (x.befund as Befund).id : x.typ === 'phase' ? `phase:${x.phase}` : x.typ))
     expect(namen.indexOf('phase:pagespeed')).toBe(namen.indexOf('pagespeed') - 1)
+    expect(ergebnis.gemessenAm).toBe(facts.geprueftAm)
     expect(anlageAufrufe()).toHaveLength(1)
     const body = JSON.parse(anlageAufrufe()[0][1].body)
     expect(body).toMatchObject({ domain: 'beispiel.ch', score: 41, facts, kopie: true })

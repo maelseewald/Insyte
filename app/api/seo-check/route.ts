@@ -26,7 +26,7 @@ const MIN_SPEICHERN_MS = 1_000
 export type Ereignis =
   | { typ: 'phase'; phase: 'seite' | 'pagespeed' }
   | { typ: 'befund'; befund: Befund }
-  | { typ: 'ergebnis'; punktzahl: number; befunde: Befund[]; id: string | null; signatur: string | null }
+  | { typ: 'ergebnis'; punktzahl: number; befunde: Befund[]; id: string | null; signatur: string | null; gemessenAm?: string }
   | { typ: 'fehler'; fehler: string }
 
 function clientIp(req: Request): string {
@@ -120,7 +120,16 @@ export async function POST(req: Request) {
               id = await crmSpeichere({ domain, ipHash, score, facts, ...(duplikat ? { kopie: true } : {}) }, rest)
             } else console.error('seo-check: Zeitbudget aufgebraucht, Eintrag nicht gespeichert')
           }
-          sende({ typ: 'ergebnis', punktzahl: score, befunde: facts.befunde, id, signatur: id ? signiere(id) : null })
+          // Nur bei Duplikaten: Der Besucher sieht, wann die gezeigten Werte gemessen wurden, damit
+          // ein älteres Ergebnis nicht wie eine frische Messung wirkt.
+          sende({
+            typ: 'ergebnis',
+            punktzahl: score,
+            befunde: facts.befunde,
+            id,
+            signatur: id ? signiere(id) : null,
+            ...(duplikat ? { gemessenAm: facts.geprueftAm } : {}),
+          })
         } catch (e) {
           console.error('seo-check: Messung abgebrochen', e instanceof Error ? e.message : e)
           sende({ typ: 'fehler', fehler: FEHLER_NICHT_ERREICHBAR })

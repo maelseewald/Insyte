@@ -35,7 +35,7 @@ ${standorteListe}
 - [Projekte](${url('/projekte')}): Referenzprojekte und bisherige Arbeiten.
 - [Über uns](${url('/team')}): Wer hinter Insyte steht.
 - [FAQ](${url('/faq')}): Häufige Fragen zu Ablauf, Preisen und Vertrag.
-- [SEO-Check](${url('/seo-check')}): Kostenloser Check der eigenen Website mit Punktzahl sofort im Browser, ausführliche Analyse auf Wunsch per E-Mail.
+- [SEO-Check](${url('/seo-check')}): Kostenloser Check der eigenen Website mit Punktzahl direkt im Browser, ausführliche Analyse auf Wunsch per E-Mail.
 - [Kontakt](${url('/kontakt')}): Kostenloses Erstgespräch vereinbaren.
 `
 

@@ -57,7 +57,7 @@ export default function Datenschutz() {
               <p>
                 Wenn du auf /seo-check eine Website prüfst, speichern wir die
                 Adresse der Website (Domain), die Messwerte der Prüfung und
-                einen nicht umkehrbaren, verschlüsselten Fingerabdruck deiner
+                einen nicht umkehrbaren, pseudonymisierten Fingerabdruck deiner
                 IP-Adresse. Die IP-Adresse selbst speichern wir nicht.
               </p>
               <p>
