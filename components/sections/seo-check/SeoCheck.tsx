@@ -11,7 +11,7 @@ import { urteil } from '@/lib/seo-check/texte'
 import type { Befund } from '@/lib/seo-check/typen'
 import type { Ereignis } from '@/app/api/seo-check/route'
 import AnalyseKarte from './AnalyseKarte'
-import BefundZeile, { STATUS_WORT } from './BefundZeile'
+import BefundZeile from './BefundZeile'
 import Messring from './Messring'
 import { LadezeitZeile, LaufendeZeile } from './LaufendeZeilen'
 
@@ -66,10 +66,7 @@ export default function SeoCheck() {
     if (angezeigt >= empfangen.length) return
     const naechster = empfangen[angezeigt]
     const warte = ruhig ? 0 : naechster.id === 'pagespeed' ? ABSTAND_LADEZEIT_MS : ABSTAND_MS
-    const t = setTimeout(() => {
-      setAngezeigt((n) => n + 1)
-      setAnsage(`${naechster.label}: ${STATUS_WORT[naechster.status]}`)
-    }, warte)
+    const t = setTimeout(() => setAngezeigt((n) => n + 1), warte)
     return () => clearTimeout(t)
   }, [angezeigt, empfangen, ruhig])
 
@@ -77,9 +74,11 @@ export default function SeoCheck() {
   const allesGezeigt = angezeigt >= empfangen.length
   const fertig = lauf === 'fertig' && ergebnis !== null && allesGezeigt
 
+  // Die Sprachausgabe hört nur Start und Ende: 14 einzelne Befunde würden sich überlagern
+  // und den Fokus-Wechsel danach übertönen.
   useEffect(() => {
     if (!fertig || !ergebnis) return
-    setAnsage(`Prüfung abgeschlossen. ${ergebnis.punktzahl} von 100 Punkten. ${urteil(ergebnis.punktzahl)}.`)
+    setAnsage(`Prüfung abgeschlossen: ${ergebnis.punktzahl} von 100 Punkten`)
   }, [fertig, ergebnis])
 
   const zurueckSetzen = useCallback(() => {
@@ -96,6 +95,9 @@ export default function SeoCheck() {
     zurueckSetzen()
     setMeldung(text)
     setAnsage(text)
+    // Wer mit der Tastatur arbeitet, soll direkt neu eingeben können, statt auf dem
+    // inzwischen wieder aktiven Knopf oder im Nichts zu landen.
+    feld.current?.focus()
   }
 
   const starten = async (e: React.FormEvent) => {
@@ -104,6 +106,7 @@ export default function SeoCheck() {
     const eingabe = domain.trim()
     if (!eingabe) {
       setMeldung('Gib die Adresse deiner Website ein, zum Beispiel deinefirma.ch.')
+      setAnsage('Gib die Adresse deiner Website ein, zum Beispiel deinefirma.ch.')
       feld.current?.focus()
       return
     }
@@ -134,7 +137,12 @@ export default function SeoCheck() {
         else if (ereignis.typ === 'befund') {
           const neu = ereignis.befund
           setEmpfangen((alt) => (alt.some((b) => b.id === neu.id) ? alt : [...alt, neu]))
-        } else if (ereignis.typ === 'fehler') return abbrechenMit(ereignis.fehler)
+        } else if (ereignis.typ === 'fehler') {
+          // Den Stream ausdrücklich beenden, nicht nur die Schleife verlassen: sonst bliebe
+          // die Verbindung bis zum Abbruch durch die Seite offen.
+          void res.body.cancel().catch(() => {})
+          return abbrechenMit(ereignis.fehler)
+        }
         else if (ereignis.typ === 'ergebnis') ende = ereignis
       }
       if (steuerung.signal.aborted) return
@@ -211,7 +219,7 @@ export default function SeoCheck() {
                   onChange={(e) => setDomain(e.target.value)}
                   readOnly={aktiv}
                   aria-invalid={meldung ? true : undefined}
-                  aria-describedby={meldung ? 'seo-check-meldung' : 'seo-check-hinweis'}
+                  aria-describedby={meldung ? 'seo-check-meldung seo-check-hinweis' : 'seo-check-hinweis'}
                   className="min-w-0 flex-1 bg-transparent py-1 font-display text-h4 text-wald placeholder:text-erde/35 focus:outline-none read-only:text-erde"
                 />
               </div>
@@ -221,21 +229,23 @@ export default function SeoCheck() {
               </button>
             </div>
 
-            {meldung ? (
-              <p id="seo-check-meldung" role="alert" className="mt-4 font-medium text-wald sm:pl-6">
+            {/* Der Fehlertext wird über die Live-Region angesagt (kein role="alert", sonst
+                doppelt). Der Datenschutzhinweis bleibt auch bei einem Fehler stehen: Die
+                Adresse wird gespeichert, sobald die Prüfung gestartet wurde. */}
+            {meldung && (
+              <p id="seo-check-meldung" className="mt-4 font-medium text-wald sm:pl-6">
                 {meldung}
               </p>
-            ) : (
-              <p id="seo-check-hinweis" className="mt-4 text-sm text-erde/80 sm:pl-6">
-                Die geprüfte Adresse speichern wir.{' '}
-                <Link
-                  href="/datenschutz#seo-check"
-                  className="rounded-sm text-gruen underline underline-offset-2 transition-colors hover:text-gruen-dunkel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen"
-                >
-                  Datenschutz
-                </Link>
-              </p>
             )}
+            <p id="seo-check-hinweis" className={`${meldung ? 'mt-2' : 'mt-4'} text-sm text-erde/80 sm:pl-6`}>
+              Die geprüfte Adresse speichern wir.{' '}
+              <Link
+                href="/datenschutz#seo-check"
+                className="rounded-sm text-gruen underline underline-offset-2 transition-colors hover:text-gruen-dunkel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gruen"
+              >
+                Datenschutz
+              </Link>
+            </p>
           </form>
         </div>
       </section>

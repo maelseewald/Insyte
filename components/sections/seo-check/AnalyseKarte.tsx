@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import ArrowIcon from '@/components/ui/ArrowIcon'
@@ -31,6 +31,17 @@ export default function AnalyseKarte({
   const [email, setEmail] = useState('')
   const [zustand, setZustand] = useState<Zustand>('bereit')
   const [meldung, setMeldung] = useState('')
+  const feld = useRef<HTMLInputElement>(null)
+
+  // Das Formular verschwindet beim Absenden, der Fokus ginge verloren: Der Bestätigungsblock
+  // nimmt ihn auf. Er ist erst nach der Ausblend-Animation da, deshalb ein Ref-Callback.
+  const fokussiere = useCallback((el: HTMLDivElement | null) => el?.focus(), [])
+
+  // Bei einem Fehler zurück ins E-Mail-Feld. Es ist während des Sendens gesperrt, daher erst
+  // fokussieren, wenn es wieder bereit ist.
+  useEffect(() => {
+    if (meldung && zustand === 'bereit') feld.current?.focus()
+  }, [meldung, zustand])
 
   const absenden = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -71,6 +82,11 @@ export default function AnalyseKarte({
         </div>
 
         <div className="lg:col-span-7">
+          {/* Die Live-Region steht von Anfang an im DOM: Nachträglich eingefügte Regionen
+              sagen viele Screenreader nicht an. */}
+          <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {zustand === 'fertig' ? 'Anfrage ist bei uns. ' + besucherHinweis : ''}
+          </div>
           {!moeglich ? (
             <Link href="/kontakt" className="hero-btn-primary group">
               Zum Kontaktformular
@@ -81,11 +97,12 @@ export default function AnalyseKarte({
               {zustand === 'fertig' ? (
                 <motion.div
                   key="fertig"
-                  role="status"
+                  ref={fokussiere}
+                  tabIndex={-1}
                   initial={ruhig ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4 }}
-                  className="flex items-start gap-4"
+                  className="flex items-start gap-4 rounded-sm focus-visible:outline-none"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-salbei">
                     <Haken />
@@ -101,6 +118,7 @@ export default function AnalyseKarte({
                     Deine E-Mail-Adresse
                   </label>
                   <input
+                    ref={feld}
                     id="seo-check-email"
                     type="email"
                     inputMode="email"

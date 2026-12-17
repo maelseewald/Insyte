@@ -14,10 +14,14 @@ export async function* ndjsonZeilen<T>(body: ReadableStream<Uint8Array>): AsyncG
       return null
     }
   }
+  let zuEnde = false
   try {
     while (true) {
       const { done, value } = await leser.read()
-      if (done) break
+      if (done) {
+        zuEnde = true
+        break
+      }
       puffer += dekodierer.decode(value, { stream: true })
       const teile = puffer.split('\n')
       puffer = teile.pop() ?? ''
@@ -30,6 +34,9 @@ export async function* ndjsonZeilen<T>(body: ReadableStream<Uint8Array>): AsyncG
     const letztes = parse(puffer)
     if (letztes !== null) yield letztes
   } finally {
+    // Wer die Schleife früher verlässt (Fehler-Ereignis, Abbruch), beendet damit auch den
+    // Stream, statt ihn offen zu lassen.
+    if (!zuEnde) await leser.cancel().catch(() => {})
     leser.releaseLock()
   }
 }

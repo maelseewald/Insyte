@@ -64,8 +64,10 @@ export default function Messring({
   const fertig = punktzahl !== null
 
   return (
-    <div className="relative mx-auto aspect-square w-56 sm:w-64 lg:w-72" aria-hidden="true">
-      <svg viewBox={`0 0 ${GROESSE} ${GROESSE}`} className="h-full w-full">
+    <div className="relative mx-auto aspect-square w-56 sm:w-64 lg:w-72">
+      {/* Der Ring ist Dekor und für Screenreader versteckt; das Ergebnis steht hier als Text. */}
+      {fertig && <span className="sr-only">{punktzahl} von 100 Punkten</span>}
+      <svg viewBox={`0 0 ${GROESSE} ${GROESSE}`} className="h-full w-full" aria-hidden="true">
         {Array.from({ length: gesamt }, (_, i) => {
           const b = befunde[i]
           const naechstes = laeuft && i === befunde.length
@@ -99,7 +101,7 @@ export default function Messring({
         )}
       </svg>
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <div className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
         <AnimatePresence mode="wait" initial={false}>
           {fertig ? (
             <motion.div

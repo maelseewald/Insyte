@@ -204,6 +204,40 @@ describe('POST /api/seo-check: Stream', () => {
   })
 })
 
+describe('Besucher bricht ab', () => {
+  it('Stream früh abbrechen: kein Fehler, nach dem Abbruch wird nichts mehr gesendet, Messung läuft fertig', async () => {
+    let weiter!: () => void
+    const wartet = new Promise<void>((r) => { weiter = r })
+    let nachAbbruch: unknown = 'nicht gelaufen'
+    vi.mocked(misst).mockImplementation(async (_d, o = {}) => {
+      o.beiPhase?.('seite')
+      await wartet
+      // Läuft nach dem Abbruch: darf weder werfen noch in den geschlossenen Stream schreiben.
+      try {
+        o.beiBefund?.(befunde[0])
+        o.beiPhase?.('pagespeed')
+        nachAbbruch = 'ok'
+      } catch (e) {
+        nachAbbruch = e
+      }
+      return facts as never
+    })
+    const unbehandelt = vi.fn()
+    process.on('unhandledRejection', unbehandelt)
+    const res = await POST(anfrage(gueltig))
+    const leser = res.body!.getReader()
+    await leser.read() // erstes Ereignis (Phase) kommt an
+    await leser.cancel()
+    weiter()
+    await new Promise((r) => setTimeout(r, 50))
+    process.off('unhandledRejection', unbehandelt)
+    expect(nachAbbruch).toBe('ok')
+    expect(unbehandelt).not.toHaveBeenCalled()
+    // Gespeichert wird trotzdem: Der Eintrag ist im CRM, auch wenn der Besucher weg ist.
+    expect(anlageAufrufe()).toHaveLength(1)
+  })
+})
+
 describe('Zeitbudget 55 s', () => {
   const start = new Date('2026-12-17T10:00:00Z').getTime()
   beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(start) })
@@ -238,6 +272,11 @@ describe('Produktion', () => {
     const res = await POST(anfrage(gueltig))
     expect(res.status).toBe(503)
     expect((await res.json()).fehler).toBe(nichtVerfuegbar)
+    expect(misst).not.toHaveBeenCalled()
+  })
+  it('CRM 5xx beim Limit → 503, misst nicht aufgerufen', async () => {
+    fetchMock.mockResolvedValue(new Response('{}', { status: 502 }))
+    expect((await POST(anfrage(gueltig))).status).toBe(503)
     expect(misst).not.toHaveBeenCalled()
   })
   it('Timeout → 503', async () => {

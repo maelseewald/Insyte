@@ -51,3 +51,23 @@ describe('urteil', () => {
     expect(urteil(0)).toBe(urteil(59))
   })
 })
+
+describe('ndjsonZeilen: frühes Verlassen', () => {
+  it('beendet den Stream, wenn die Schleife vorzeitig verlassen wird', async () => {
+    const k = new TextEncoder()
+    let abgebrochen = false
+    const strom = new ReadableStream<Uint8Array>({
+      start(c) {
+        c.enqueue(k.encode('{"a":1}\n{"a":2}\n'))
+      },
+      cancel() {
+        abgebrochen = true
+      },
+    })
+    for await (const z of ndjsonZeilen(strom)) {
+      expect(z).toEqual({ a: 1 })
+      break
+    }
+    expect(abgebrochen).toBe(true)
+  })
+})

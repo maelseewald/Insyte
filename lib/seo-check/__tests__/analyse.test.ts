@@ -85,6 +85,16 @@ describe('POST /api/seo-check/analyse', () => {
     expect(res.status).toBe(400)
     expect((await res.json()).fehler).toBe('Bitte gib eine gültige E-Mail-Adresse an.')
   })
+  it.each([
+    ['502', () => Promise.resolve(new Response('{}', { status: 502 }))],
+    ['503', () => Promise.resolve(new Response('{}', { status: 503 }))],
+    ['Timeout', () => Promise.reject(new DOMException('timeout', 'TimeoutError'))],
+  ])('CRM %s → 503 (auch ausserhalb von Produktion)', async (_n, antwort) => {
+    fetchMock.mockImplementation(antwort)
+    const res = await POST(anfrage(gueltig()))
+    expect(res.status).toBe(503)
+    expect((await res.json()).fehler).toBe(nichtVerfuegbar)
+  })
   describe('Produktion', () => {
     beforeEach(() => vi.stubEnv('NODE_ENV', 'production'))
     it.each([
