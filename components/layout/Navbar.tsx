@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import ArrowIcon from '@/components/ui/ArrowIcon'
+import Logo from '@/components/ui/Logo'
 import { heroReveal } from '@/lib/motion'
 
 const NAV_ITEMS = [
@@ -94,26 +95,9 @@ export default function Navbar() {
         }`}
       >
         {/* Logo */}
-        {/* py-3: Trefferfläche über 44 px hoch, die Wortmarke allein ist 22 px. */}
-        <Link href="/" className="group flex items-center gap-2 shrink-0 py-3 -my-3">
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 22 22"
-            fill="none"
-            aria-hidden="true"
-            className="transition-transform duration-500 ease-out group-hover:rotate-180"
-          >
-            <circle cx="11" cy="11" r="9.5" stroke="#26776A" strokeWidth="2.2" />
-            <circle cx="11" cy="11" r="3.5" fill="#26776A" />
-          </svg>
-          <span
-            className={`font-display font-bold text-h4 leading-none transition-colors duration-300 ${
-              overDarkHero ? 'text-white' : 'text-wald'
-            }`}
-          >
-            insyte<span className="text-gruen">.</span>
-          </span>
+        {/* py-3: Trefferfläche über 44 px hoch, das Logo allein ist 26 px. */}
+        <Link href="/" aria-label="insyte. Startseite" className="group flex items-center shrink-0 py-3 -my-3">
+          <Logo variante={overDarkHero ? 'weiss' : 'farbig'} bewegt className="h-[26px] w-auto" />
         </Link>
 
         {/* Desktop nav */}

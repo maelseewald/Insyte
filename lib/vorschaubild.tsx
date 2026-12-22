@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { LOGO_VERHAELTNIS, logoSvg } from '@/lib/logo'
 
 /**
  * Vorlage für die Vorschaubilder geteilter Links (WhatsApp, LinkedIn,
@@ -17,9 +18,10 @@ export const vorschauAlt = 'Insyte: Websites und Software aus Zürich'
 
 // Brand-Tokens aus tailwind.config.ts, Satori kennt die Tailwind-Klassen nicht.
 const WALD = '#121816'
-const GRUEN = '#26776A'
 const SALBEI = '#DDF2EA'
-const SAND = '#F6F3EE'
+
+/** Das Logo ganz in Weiss, wie auf dunklen Flächen der Website. */
+const LOGO_WEISS = `data:image/svg+xml;base64,${Buffer.from(logoSvg({ akzent: '#FFFFFF', schrift: '#FFFFFF' })).toString('base64')}`
 
 /**
  * Satori kennt `next/font` nicht und hat ohne geladene Datei nur eine
@@ -92,25 +94,8 @@ export async function vorschaubild({
             padding: '60px 64px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 38,
-                height: 38,
-                borderRadius: 999,
-                border: `4px solid ${SAND}`,
-              }}
-            >
-              <div style={{ width: 14, height: 14, borderRadius: 999, backgroundColor: GRUEN }} />
-            </div>
-            <div style={{ display: 'flex', fontSize: 34, color: SAND, fontWeight: 700 }}>
-              insyte
-              <span style={{ color: GRUEN }}>.</span>
-            </div>
-          </div>
+          {/* Satori kennt nur <img>, kein next/image. */}
+          <img src={LOGO_WEISS} width={Math.round(52 * LOGO_VERHAELTNIS)} height={52} alt="" />
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <div

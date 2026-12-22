@@ -88,8 +88,8 @@ export function firmenSchema() {
     // Website und Profil für Google als dieselbe Firma.
     hasMap: BUSINESS.googleProfil,
     image: `${SITE_URL}/opengraph-image`,
-    // Rasterbild: Google nimmt für das Logo kein SVG.
-    logo: `${SITE_URL}/apple-icon.png`,
+    // Rasterbild: Google nimmt für das Logo kein SVG. Quadratisch, 720 px.
+    logo: `${SITE_URL}/logo.png`,
     priceRange: 'ab CHF 1500',
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',

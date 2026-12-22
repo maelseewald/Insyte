@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Logo from '@/components/ui/Logo'
 import { BUSINESS } from '@/lib/site'
 import { leistungen } from '@/lib/leistungen'
 import { standorte } from '@/lib/standorte'
@@ -72,20 +73,8 @@ export default function Footer() {
         <div className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] lg:gap-12 md:py-16">
           {/* Marke */}
           <div className="sm:col-span-2 lg:col-span-1 lg:pr-6">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <svg
-                width="30"
-                height="30"
-                viewBox="0 0 22 22"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="9.5" stroke="white" strokeWidth="2.2" />
-                <circle cx="11" cy="11" r="3.5" fill="#26776A" />
-              </svg>
-              <span className="font-display font-bold text-h3 text-white">
-                insyte<span className="text-gruen">.</span>
-              </span>
+            <Link href="/" aria-label="insyte. Startseite" className="group inline-flex items-center">
+              <Logo variante="weiss" bewegt className="h-9 w-auto" />
             </Link>
             <p className="mt-5 max-w-sm text-base leading-relaxed text-sand/65">
               Webagentur aus Zürich für moderne Websites, Webentwicklung und

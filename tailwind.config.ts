@@ -13,6 +13,9 @@ const config: Config = {
         // Töne (sand, erde, leinen) bleiben die der Website.
         // Überschriften: CRM-Ink, fast schwarz, damit nur Akzente farbig sind.
         wald:   '#121816',
+        // Farben des Logos (22.12.2026), nur für das Logo selbst.
+        petrol: '#0F6251',
+        schwarz: '#000000',
         // Fast schwarz mit einem Hauch Teal — nur der Homepage-Hero.
         nacht:  '#0C1411',
         // CRM primary-2 (#2F8F7A) leicht abgedunkelt: weisser Text darauf
