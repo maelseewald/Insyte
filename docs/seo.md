@@ -19,7 +19,7 @@ allein (Kannibalisierung).
 | Webagentur Zürich | `/webagentur-zuerich` | Title, h1 «Die Webagentur für KMU im Kanton Zürich», Footer-Link «Webagentur Zürich» von jeder Seite, Website-Link im Google-Business-Profil |
 | Marke, allgemein (Insyte, Websites und Software für KMU) | `/` (Startseite) | Title «Websites und Software für KMU aus Zürich», bewusst ohne «Webagentur Zürich» |
 | Webdesign Zürich | `/leistungen/webdesign-zuerich` | Title, Service-Schema mit Preis |
-| Webentwicklung Zürich | `/leistungen/webentwicklung` | |
+| Webentwicklung Zürich, Webanwendung, Web-App | `/leistungen/webentwicklung` | Title, FAQ «Web-App oder App aus dem App Store» und Abgrenzung zur Software-Seite (22.12.2026) |
 | Individuelle Software | `/leistungen/individuelle-software` | |
 | SEO Zürich | `/leistungen/seo-zuerich` | |
 | SEO Check, Website prüfen kostenlos | `/seo-check` | Title «SEO-Check: Website kostenlos prüfen», Link im Footer und im ersten Schritt der SEO-Leistung |

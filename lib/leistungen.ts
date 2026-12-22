@@ -191,7 +191,7 @@ const ALL: Leistung[] = [
     name: 'Webentwicklung',
     metaTitle: 'Webentwicklung Zürich: Web-Apps und Portale für KMU | Insyte',
     metaDescription:
-      'Web-Apps, Kundenportale und Buchungssysteme im Browser, ohne Installation. Entwickelt in Zürich mit Next.js und TypeScript. Ab CHF 2\'000.',
+      'Web-Apps und Webanwendungen für KMU: Kundenportale, Online-Buchung und interne Werkzeuge im Browser, ohne Installation. Aus Zürich. Ab CHF 2\'000.',
     eyebrow: 'Leistung',
     h1: 'Webentwicklung in Zürich: wenn eine Website nicht mehr reicht',
     lead: 'Kundenportale, Buchungssysteme, interne Werkzeuge. Alles, was mehr können muss als Text anzeigen. Im Browser, ohne dass jemand etwas installieren muss.',
@@ -203,19 +203,30 @@ const ALL: Leistung[] = [
       'Irgendwann stösst eine normale Website an ihre Grenze. Kunden sollen sich einloggen und ihre Unterlagen sehen. Termine sollen sich selbst buchen lassen, statt dass dreimal hin und her telefoniert wird. Ein Ablauf, den heute drei Leute per E-Mail koordinieren, soll einfach laufen.',
       'Der übliche Reflex ist eine App im Store. Für die meisten Betriebe ist das der teure Umweg: zwei Systeme statt einem, Freigabeprozesse bei Apple und Google, Store-Gebühren, und die Hürde, dass jemand erst etwas installieren muss, bevor er etwas tun kann. Für ein Buchungssystem, das jemand zweimal im Jahr benutzt, installiert niemand eine App.',
       'Im Browser fällt das alles weg. Ein Link genügt, es läuft auf jedem Gerät, und Aktualisierungen sind sofort bei allen da, ohne dass jemand etwas aktualisieren muss.',
+      'Typische Webanwendungen für KMU: ein Kundenportal, in dem Kunden Offerten, Rechnungen und Unterlagen selbst abrufen. Eine Online-Buchung für Termine oder Räume. Ein Offertrechner auf der Website, der eine erste Preisangabe liefert. Ein internes Werkzeug, das eine Excel-Liste ablöst. Ein Mitgliederbereich für einen Verein.',
     ],
     vorgehen: ABLAUF_WEBAPP,
     enthalten: [
       'Anforderungsaufnahme mit den Leuten, die damit arbeiten',
       'Benutzerkonten und Rechte, sofern nötig',
       'Anbindung an bestehende Systeme über Schnittstellen',
-      'Bedienbar auf Handy und Desktop',
+      'Läuft im Browser auf Handy, Tablet und Computer, ohne Installation',
       'Datenhaltung in der Schweiz oder EU, auf Wunsch',
       'Nutzungsrecht am Code, der für dein Projekt entsteht',
       'Einführung für dein Team',
     ],
     ctaAktion: 'Web-App bauen',
     faq: [
+      {
+        frage: 'Web-App oder App aus dem App Store: was brauche ich?',
+        antwort:
+          'Für die meisten KMU reicht eine Web-App. Sie läuft im Browser auf Handy, Tablet und Computer, und wer sie oft braucht, legt sie über das Menü des Browsers auf den Startbildschirm. Dann öffnet sie sich mit einem Tipp wie eine App, ohne Download aus dem Store und ohne Updates, die jemand installieren muss. Eine App aus dem Store lohnt sich erst, wenn sie Funktionen des Telefons braucht, die der Browser nicht freigibt. Ob das bei deinem Vorhaben so ist, klären wir im Erstgespräch, bevor du etwas bezahlst.',
+      },
+      {
+        frage: 'Was ist der Unterschied zu individueller Software?',
+        antwort:
+          'Die Grenze ist fliessend. Webentwicklung meint hier Anwendungen, die deine Kunden, Mitglieder oder Partner im Browser nutzen, etwa ein Portal oder eine Buchung. Individuelle Software ersetzt eher interne Abläufe: Excel-Listen, doppelte Erfassung, Werkzeuge, mit denen nur dein Team arbeitet. Im Erstgespräch ordnen wir dein Vorhaben ein. Der Festpreis in der Offerte richtet sich nach dem Aufwand, nicht nach dem Namen.',
+      },
       {
         frage: 'Wem gehört der Code am Ende?',
         antwort:
