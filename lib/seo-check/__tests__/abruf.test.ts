@@ -231,6 +231,22 @@ describe('holePagespeed', () => {
     expect(await holePagespeed('https://kunde.ch/', undefined, { fetchImpl })).toBeNull()
   })
 
+  it('loggt den Grund, aber nie den Schlüssel', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      await holePagespeed('https://kunde.ch/', undefined, { fetchImpl: fetchVon({ [psUrl()]: { status: 429, body: '{}' } }) })
+      expect(log.mock.calls.flat().join(' ')).toContain('PAGESPEED_API_KEY fehlt')
+      log.mockClear()
+      // Der Netzfehler der Attrappe nennt die ganze Adresse samt Schlüssel.
+      await holePagespeed('https://kunde.ch/', 'geheim', { fetchImpl: fetchVon({}) })
+      await holePagespeed('https://kunde.ch/', 'geheim', { fetchImpl: fetchVon({ [psUrl('geheim')]: { status: 403, body: '{}' } }) })
+      expect(log).toHaveBeenCalledTimes(2)
+      expect(log.mock.calls.flat().join(' ')).not.toContain('geheim')
+    } finally {
+      log.mockRestore()
+    }
+  })
+
   it('kaputtes JSON, fehlende Werte oder Netzfehler → null', async () => {
     expect(await holePagespeed('https://kunde.ch/', 'abc', { fetchImpl: fetchVon({ [psUrl('abc')]: { body: 'nein' } }) })).toBeNull()
     expect(await holePagespeed('https://kunde.ch/', 'abc', { fetchImpl: fetchVon({ [psUrl('abc')]: { body: '{"lighthouseResult":{}}' } }) })).toBeNull()

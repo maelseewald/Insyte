@@ -76,7 +76,7 @@ export default function AnalyseKarte({
           <h3 className="font-display font-bold text-h3 text-white text-balance">Ausführliche Analyse mit Massnahmen</h3>
           <p className="mt-4 max-w-md leading-relaxed text-sand/70">
             {moeglich
-              ? 'Zu jedem Punkt eine Erklärung und eine Reihenfolge, was du zuerst angehen solltest. Kostenlos, per E-Mail.'
+              ? 'Konkrete Verbesserungen für deine Website, dazu ein Blick auf Google-Profil, Suchbegriffe und Mitbewerber. Mit Reihenfolge, was du zuerst angehen solltest. Kostenlos, per E-Mail.'
               : 'Die ausführliche Analyse lässt sich gerade nicht anfordern. Schreib uns über das Kontaktformular, dann melden wir uns.'}
           </p>
         </div>

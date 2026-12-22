@@ -74,11 +74,16 @@ export default function Datenschutz() {
                 und dich dazu kontaktieren dürfen. Jede weitere Nachricht
                 enthält einen Hinweis, wie du dich abmeldest.
               </p>
+              <p>
+                Für den Bericht recherchieren wir öffentliche Angaben zum
+                Betrieb: die Website, das Google-Profil und die Websites von
+                Mitbewerbern.
+              </p>
               <h3>Beteiligte Dienste und Aufbewahrung</h3>
               <p>
                 Beteiligt sind: Vercel (Hosting), Google PageSpeed Insights
                 (erhält die geprüfte Adresse), Anthropic (erstellt den
-                Berichtstext und erhält nur die Domain und die Messwerte, nicht
+                Berichtstext und erhält die Domain und die Messwerte, nicht
                 deine E-Mail-Adresse) und Resend (Versand der E-Mail).
               </p>
               <p>
