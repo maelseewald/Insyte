@@ -23,9 +23,11 @@ export default function Logo({
   const akzent = variante === 'weiss' ? 'fill-white' : 'fill-petrol'
   const schrift = variante === 'weiss' ? 'fill-white' : 'fill-schwarz'
   return (
+    // overflow-visible: Der Punkt ragt über den Ring hinaus. Beim Drehen käme er
+    // sonst über den Rand der Grafik und würde abgeschnitten.
     <svg
       viewBox={LOGO_VIEWBOX}
-      className={className}
+      className={`overflow-visible ${className}`}
       role={beschriftet ? 'img' : undefined}
       aria-label={beschriftet ? 'insyte.' : undefined}
       aria-hidden={beschriftet ? undefined : true}
